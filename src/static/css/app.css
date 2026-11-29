@@ -1609,3 +1609,95 @@ a.pill:hover { background: var(--paper-3); }
 .prop-log { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
 @media (max-width: 640px) { .prop-grid { grid-template-columns: 1fr 1fr; } }
 .prop-form .field { margin-bottom: 8px; }
+
+/* ---------- 라면 레시피(/cook/) ---------- */
+.cook-head h1 { font-size: clamp(26px, 4.4vw, 38px); }
+.cook-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 4px 0 14px; padding-bottom: 2px; scrollbar-width: none; }
+.cook-tabs::-webkit-scrollbar { display: none; }
+.cook-tabs a { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 9px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-weight: 800; font-size: 14.5px; text-decoration: none; color: var(--ink); }
+.cook-tabs a .ico { width: 17px; height: 17px; color: var(--red); }
+.cook-tabs a:hover { border-color: var(--ink-2); }
+.cook-jump { margin: 0 0 8px; }
+.cook-jump .pill .muted { margin-left: 4px; font-weight: 600; }
+.cgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 640px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px) { .cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.ccard { --cc: var(--red); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); border-top: 4px solid var(--cc); transition: box-shadow .2s, transform .2s; }
+.ccard:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.ccat-dry, .ccat-cvs { --cc: var(--yellow); }
+.ccat-cold, .ccat-light { --cc: var(--green); }
+.ccat-world, .ccat-camp { --cc: var(--ink-2); }
+.ccat-cream, .ccat-more { --cc: #E0896E; }
+.ccard-link { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 16px 16px; text-decoration: none; color: inherit; }
+.ccard-cat { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.ccard-cat .ico { width: 15px; height: 15px; color: var(--cc); }
+.ccard h3 { font-size: 18px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.35; }
+.ccard-short { color: var(--ink-2); font-size: 14.5px; line-height: 1.6; flex: 1; }
+.ccard-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ccard-meta span, .ccard-ramen { display: inline-flex; align-items: center; gap: 4px; }
+.ccard-meta .ico, .ccard-ramen .ico { width: 14px; height: 14px; }
+.ccard-ramen { font-size: 13px; font-weight: 800; color: var(--ink-2); background: var(--paper-2); border-radius: 999px; padding: 3px 10px; align-self: flex-start; }
+.cook-feature { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .cook-feature { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cfeat { display: grid; gap: 4px; padding: 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); text-decoration: none; color: inherit; }
+.cfeat:hover { box-shadow: var(--shadow); }
+.cfeat b { font-size: 17px; font-weight: 900; }
+.cfeat span:last-child { color: var(--ink-2); font-size: 14.5px; }
+.cfeat-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--red-soft); display: grid; place-items: center; margin-bottom: 4px; }
+.cfeat-ic .ico { width: 22px; height: 22px; color: var(--red); }
+
+.recipe-short { color: var(--ink-2); font-size: 16px; line-height: 1.7; margin: 4px 0 12px; }
+.recipe-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+@media (min-width: 640px) { .recipe-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.recipe-facts div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.recipe-facts dt { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.recipe-facts dt .ico { width: 14px; height: 14px; color: var(--red); }
+.recipe-facts dd { font-size: 16px; font-weight: 900; margin-top: 2px; }
+.recipe-facts dd a { text-decoration: none; }
+.ing-list, .gear-list { list-style: none; padding: 0; margin: 0 0 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.ing-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.ing-list li:first-child, .gear-list li:first-child { border-top: 0; }
+.ing-n { font-weight: 800; }
+.ing-n a, .gear-list li > a:first-child { text-decoration: none; border-bottom: 1px dashed var(--line-2); }
+.ing-list .btn-buy, .gear-list .btn-buy { background: var(--card); color: var(--ink); border: 1.5px solid var(--line-2); }
+.ing-list .btn-buy .ico, .gear-list .btn-buy .ico { color: var(--red); }
+.ing-list .btn-buy:hover, .gear-list .btn-buy:hover { border-color: var(--ink); background: var(--card); }
+.ing-a { color: var(--ink-2); font-size: 14.5px; text-align: right; }
+.ing-b { min-width: 64px; text-align: right; }
+.gear-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-weight: 800; }
+.btn-xs { min-height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; gap: 4px; }
+.btn-xs .ico { width: 14px; height: 14px; }
+.recipe-safe { display: flex; gap: 10px; align-items: flex-start; background: var(--yellow-soft); border: 1px solid #F1DDAA; border-radius: var(--r); padding: 12px 14px; margin: 18px 0; color: var(--ink); }
+.recipe-safe .ico { width: 18px; height: 18px; color: var(--yellow-d); flex: none; margin-top: 3px; }
+.recipe-safe p { margin: 0; }
+.recipe-tips { padding-left: 1.2em; display: grid; gap: 6px; list-style: disc; }
+.recipe-sub { font-size: 16px; font-weight: 900; margin: 16px 0 6px; }
+.pcard-row .pcard-img img { aspect-ratio: 1; }
+
+.icard-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 720px) { .icard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .icard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.icard-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .icard-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .icard-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.icard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; scroll-margin-top: calc(var(--head-h) + 20px); }
+.icard:target { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+.icard-sm { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+.icard-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--red-soft); }
+.icard-ic .ico { width: 22px; height: 22px; color: var(--red); }
+.icard-body { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.icard-g { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.icard h3 { font-size: 17px; font-weight: 900; letter-spacing: -0.03em; }
+.icard-sm h3 { font-size: 15.5px; }
+.icard h3 a { text-decoration: none; }
+.icard-d { color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.icard-sm .icard-d { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.icard-how { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.icard-how b { color: var(--ink); margin-right: 4px; }
+.icard-safe { font-size: 13.5px; line-height: 1.6; background: var(--yellow-soft); border-radius: 10px; padding: 8px 10px; }
+.icard-safe .ico { display: inline-block; width: 14px; height: 14px; color: var(--yellow-d); vertical-align: -2px; margin-right: 4px; }
+.icard-used { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.icard-used > span:first-child { font-weight: 800; color: var(--muted); margin-right: 2px; }
+.icard .btn { justify-self: start; margin-top: 4px; }
+.icard-kg .icard-ic { background: var(--yellow-soft); }
+.icard-kg .icard-ic .ico { color: var(--yellow-d); }

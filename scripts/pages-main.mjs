@@ -8,6 +8,7 @@ import { STYLES, FORMS, STATUS, HOTS, GROUPS, AXES, RANK_RULE, TASTES, NOODLE_TY
 import { storyHomeCards } from './pages-story.mjs';
 import { MAKER_PAGES, TYPE_PAGES } from './pages-lists.mjs';
 import { COOK, guideCards, guideLinks } from './pages-guide.mjs';
+import { recipesForRamen, recipeCards, RECIPES, itemCard, SHOP_PANTRY, SHOP_GEAR } from './pages-cook.mjs';
 const makerHref = (m) => (MAKER_PAGES.includes(m) ? `/ramen/maker/${m}/` : `/ramen/?m=${m}`);
 
 // 처음 화면 ‘라면 한 줄 상식’: 퀴즈 해설에서 가져와요
@@ -87,6 +88,13 @@ ${secHead('커뮤니티', moreLink('/club/', '후루룩클럽 가기'), 'h-club'
 <a class="club-card" href="/club/board/?cat=poll">${img('club-vote', '라면 두 그릇 앞에 빨간 표와 노란 표가 놓인 취향 투표')}<span><b>취향 투표</b>꼬들면이냐 퍼진면이냐</span></a>
 </div>
 <div class="home-feed" data-home-feed><p class="muted loading">새 소식을 불러오는 중이에요</p></div>
+</section>
+
+<section class="sec" aria-labelledby="h-cook">
+${secHead('라면 레시피', moreLink('/cook/', `${RECIPES.length}가지 모두 보기`), 'h-cook')}
+<p class="sec-lead">계란 하나 더하는 법부터 크림 라면, 냉라면, 편의점 꿀조합까지. 재료와 도구도 함께 정리했어요.</p>
+${recipeCards(['toomba-diy', 'kongnamul-ramen', 'buldak-corn-cheese', 'budae-ramen'].map((x) => RECIPES.find((r) => r.s === x)).filter(Boolean))}
+<nav class="pill-links"><a class="pill" href="/cook/#c-soup">국물 라면</a><a class="pill" href="/cook/#c-cream">크림·치즈</a><a class="pill" href="/cook/#c-cold">차갑게</a><a class="pill" href="/cook/#c-cvs">편의점 꿀조합</a><a class="pill" href="/cook/pantry/">라면 재료 사전</a><a class="pill" href="/cook/gear/">라면 도구</a></nav>
 </section>
 
 <section class="sec" aria-labelledby="h-recipes">
@@ -351,6 +359,11 @@ ${secHead('이렇게 먹었어요', '', 'h-how')}
 <div class="how" data-how><p class="muted">불러오는 중이에요</p></div>
 </section>
 
+${recipesForRamen(r.s).length ? `<section class="sec" id="cook" aria-labelledby="h-cookr">
+${secHead(`${josa(r.n, '으로', '로')} 만드는 면면 레시피`, moreLink('/cook/', '라면 레시피 모두'), 'h-cookr')}
+${recipeCards(recipesForRamen(r.s).slice(0, 3))}
+</section>` : ''}
+
 <section class="sec" id="recipes" aria-labelledby="h-recipes">
 ${secHead('이 라면으로 만든 레시피', `<a class="more-link" href="/recipes/?ramen=${r.s}">모두 보기${icon('i-chev')}</a>`, 'h-recipes')}
 <div class="rcp-grid rcp-grid-sm rcp-grid-2" data-recipe-strip data-q="ramen=${r.s}&amp;sort=hot&amp;per=4" data-ramen="${r.s}" data-empty="이 라면으로 만든 레시피가 아직 없어요. 나만의 방법이 있다면 처음으로 올려 주세요."><p class="muted">불러오는 중이에요</p></div>
@@ -565,13 +578,23 @@ ${secHead(s.title, '', `sh-${s.id}`)}
 <p class="disclosure disclosure-strong">${esc(DISCLOSURE)}</p>
 </section>
 ${SHOP.shelves.map(shelf).join('\n')}
+<section class="sec shelf" aria-labelledby="sh-pantry">
+${secHead('라면에 넣는 재료', moreLink('/cook/pantry/', '재료 사전'), 'sh-pantry')}
+<p class="sec-lead">면면 레시피에 자주 쓰는 재료예요. 버튼을 누르면 쿠팡 검색 결과로 가요.</p>
+<div class="icard-row">${SHOP_PANTRY.map((id) => itemCard('p', id, 'shop-pantry', true)).join('')}</div>
+</section>
+<section class="sec shelf" aria-labelledby="sh-gear">
+${secHead('라면 도구', moreLink('/cook/gear/', '도구 고르는 법'), 'sh-gear')}
+<p class="sec-lead">라면을 끓이고 담는 데 쓰는 냄비, 그릇, 수저, 캠핑 도구예요.</p>
+<div class="icard-row">${SHOP_GEAR.map((id) => itemCard('g', id, 'shop-gear', true)).join('')}</div>
+</section>
 <section class="sec" aria-labelledby="h-allshop">
 ${secHead('종류별로 모두 보기', '', 'h-allshop')}
 ${GROUPS.map((g) => `<details class="shop-group"><summary>${img(g.img, '')}<b>${g.name}</b><span class="muted">${RAMEN.filter((r) => r.groups.includes(g.id)).length}가지</span></summary><div class="shop-row">${RAMEN.filter((r) => r.groups.includes(g.id)).map((r) => productCard(r, `shop-${g.id}`)).join('')}</div></details>`).join('')}
 </section>
-<p class="note">상품 그림은 조리 방식을 보여 주는 예시예요. 실제 상품 사진과 가격, 구성은 쿠팡 상품 페이지에서 확인해 주세요.</p>
+<p class="note">상품 그림은 조리 방식을 보여 주는 예시예요. 실제 상품 사진과 가격, 구성은 쿠팡 상품 페이지에서 확인해 주세요. 재료와 도구 버튼은 특정 상품이 아니라 쿠팡 검색 결과로 이동해요.</p>
 </div>`;
-  return layout({ title: `라면몰 - 랭킹으로 고른 라면 | ${SITE_NAME}`, description: '면면 랭킹과 편집부 분류로 진열한 라면몰. 이달의 랭킹, 맵기 도전, 비빔면, 짜장라면, 컵라면.', path: '/shop/', body, scripts: ['shop.js'] });
+  return layout({ title: `라면몰 - 랭킹으로 고른 라면 | ${SITE_NAME}`, description: '면면 랭킹과 편집부 분류로 진열한 라면몰. 이달의 랭킹, 맵기 도전, 비빔면, 짜장라면, 컵라면, 라면에 넣는 재료와 라면 도구.', path: '/shop/', body, scripts: ['shop.js'] });
 }
 
 export { groupName };

@@ -9,6 +9,7 @@ import { storyHubPage, storyPage, timelinePage, wordsPage, STORIES } from './pag
 import { recipeListPage, recipeWritePage, recipeViewPage } from './pages-recipes.mjs';
 import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES } from './pages-lists.mjs';
 import { partnerPage } from './pages-partner.mjs';
+import { cookHubPage, cookPage, pantryPage, gearPage, RECIPES, CATS, KITCHEN_ITEMS, COOK_URLS, cookPlain } from './pages-cook.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
 import { worldHubPage, worldCountryPage, WORLD_PAGES, worldTimelinePage, worldBrandsPage, worldBestPage } from './pages-world.mjs';
 import { labHubPage, labPages, clubPages, levelsPage, clubRulesPage, mePage, aboutPage, termsPage, privacyPage, contactPage, adminPage, notFoundPage, offlinePage } from './pages-more.mjs';
@@ -46,6 +47,10 @@ for (const r of RAMEN) page(`ramen/${r.s}`, ramenPage(r));
 for (const [dir, html] of listPages()) page(dir, html);
 page('guide', guideHubPage());
 for (const g of GUIDES) page(`guide/${g.s}`, guidePage(g));
+page('cook', cookHubPage());
+page('cook/pantry', pantryPage());
+page('cook/gear', gearPage());
+for (const r of RECIPES) page(`cook/${r.s}`, cookPage(r));
 page('story', storyHubPage());
 for (const s of STORIES) page(`story/${s.s}`, storyPage(s));
 page('story/timeline', timelinePage());
@@ -150,6 +155,7 @@ write('data/ramen.json', JSON.stringify({ built: today, ramen: compact }));
 // 구매 버튼(/go/)이 읽는 상품 목록: 라면 주소 -> 이름, 쿠팡 검색어, 고정 링크
 const items = {};
 for (const r of RAMEN) items[r.s] = { n: r.n, q: r.q || `${r.maker} ${r.n}`, u: r.u || '' };
+for (const [id, it] of Object.entries(KITCHEN_ITEMS)) items[id] = it;
 for (const [id, it] of Object.entries(SHOP.items || {})) items[id] = { n: it.n || id, q: it.q || it.n || id, u: it.u || it.url || '' };
 write('data/shop.json', JSON.stringify({ items, shelves: SHOP.shelves.map((s) => ({ id: s.id, title: s.title, auto: s.auto || '', items: s.items || [] })) }));
 
@@ -169,6 +175,7 @@ const urls = [
   ['/', '1.0'], ['/ramen/', '0.9'], ...LIST_URLS().map((u) => [u, '0.8']), ['/rank/', '0.9'], ['/rank/rules/', '0.5'], ['/new/', '0.7'], ['/shop/', '0.6'],
   ['/world/', '0.8'], ['/world/best/', '0.7'], ['/world/timeline/', '0.7'], ['/world/brands/', '0.6'], ...WORLD_PAGES.map((c) => [`/world/${c.code}/`, '0.7']),
   ...GUIDE_URLS().map((u) => [u, '0.8']),
+  ...COOK_URLS().map((u) => [u, u === '/cook/' ? '0.8' : '0.7']),
   ['/story/', '0.8'], ['/story/timeline/', '0.7'], ['/story/words/', '0.7'], ...STORIES.map((s) => [`/story/${s.s}/`, '0.7']),
   ['/lab/', '0.6'], ['/lab/map/', '0.6'], ['/lab/compare/', '0.6'], ['/lab/worldcup/', '0.6'], ['/lab/timer/', '0.6'], ['/lab/water/', '0.5'], ['/lab/heat/', '0.6'], ['/lab/pick/', '0.5'], ['/lab/quiz/', '0.5'], ['/lab/match/', '0.6'], ['/lab/quest/', '0.6'], ['/lab/chosung/', '0.5'],
   ['/club/', '0.6'], ['/club/board/', '0.6'], ['/recipes/', '0.7'], ['/club/feed/', '0.5'], ['/club/events/', '0.5'], ['/club/people/', '0.4'], ['/club/levels/', '0.4'], ['/club/rules/', '0.3'],
@@ -227,6 +234,7 @@ write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <language>ko</language>
 ${NEWS.map((n) => `<item><title>${xesc(n.title)}</title><link>${abs(n.ramen[0] && BY[n.ramen[0]] ? `/ramen/${n.ramen[0]}/` : '/new/')}</link><guid isPermaLink="false">news-${xesc(n.date)}-${xesc(n.title.slice(0, 20))}</guid><pubDate>${rssDate(n.date)}</pubDate><description>${xesc(n.body)}</description></item>`).join('\n')}
 ${GUIDES.map((g) => `<item><title>${xesc(g.h1 || g.title)}</title><link>${abs(`/guide/${g.s}/`)}</link><guid>${abs(`/guide/${g.s}/`)}</guid><pubDate>${rssDate(modOf[`/guide/${g.s}/`] || today)}</pubDate><description>${xesc(g.answer)}</description></item>`).join('\n')}
+${RECIPES.map((r) => `<item><title>${xesc(`${r.t} 레시피`)}</title><link>${abs(`/cook/${r.s}/`)}</link><guid>${abs(`/cook/${r.s}/`)}</guid><pubDate>${rssDate(modOf[`/cook/${r.s}/`] || today)}</pubDate><description>${xesc(cookPlain(r.ans))}</description></item>`).join('\n')}
 ${STORIES.map((x) => `<item><title>${xesc(x.title)}</title><link>${abs(`/story/${x.s}/`)}</link><guid>${abs(`/story/${x.s}/`)}</guid><pubDate>${rssDate(modOf[`/story/${x.s}/`] || today)}</pubDate><description>${xesc(x.short)}</description></item>`).join('\n')}
 ${RAMEN.map((r) => `<item><title>${xesc(`${r.n} - ${r.maker}`)}</title><link>${abs(`/ramen/${r.s}/`)}</link><guid>${abs(`/ramen/${r.s}/`)}</guid><pubDate>${rssDate(modOf[`/ramen/${r.s}/`] || today)}</pubDate><description>${xesc(r.d)}</description></item>`).join('\n')}
 </channel></rss>
@@ -253,6 +261,11 @@ write('llms.txt', `# ${SITE_NAME}
 ## 라면 상식 (질문과 짧은 답)
 
 ${GUIDES.map((g) => `- [${g.h1 || g.title}](${abs(`/guide/${g.s}/`)}): ${g.answer}`).join('\n')}
+
+## 라면 레시피
+
+- [라면 레시피 ${RECIPES.length}가지](${abs('/cook/')}), [라면 재료 사전](${abs('/cook/pantry/')}), [라면 도구](${abs('/cook/gear/')})
+${RECIPES.map((r) => `- [${r.t}](${abs(`/cook/${r.s}/`)}): ${cookPlain(r.ans)}`).join('\n')}
 
 ## 라면 모아 보기
 
@@ -291,6 +304,23 @@ ${g.steps ? g.steps.map((x, k) => `${k + 1}. ${x.t}: ${md(x.d)}`).join('\n') + '
 
 ${g.faq ? `### 자주 묻는 질문\n\n${g.faq.map(([q, a]) => `- ${q} ${a}`).join('\n')}\n\n` : ''}참고한 자료: ${g.sources.map((x) => `${x.t} (${x.u})`).join('; ')}
 `).join('\n')}
+## 라면 레시피 (${RECIPES.length}가지)
+
+${RECIPES.map((r) => `### ${r.t}
+
+주소: ${abs(`/cook/${r.s}/`)} · ${r.serve}인분 · ${r.min}분
+
+짧은 답: ${cookPlain(r.ans)}
+
+재료: ${r.ing.map((x) => `${x[1]} ${x[2]}`).join(', ')}
+
+${r.steps.map((x, k) => `${k + 1}. ${x[0]}: ${cookPlain(x[1])}`).join('\n')}
+${r.safe ? `
+주의: ${cookPlain(r.safe)}
+` : ''}${r.src && r.src.length ? `
+참고한 자료: ${r.src.map((x) => `${x.t} (${x.u})`).join('; ')}
+` : ''}`).join('\n')}
+
 ## 라면 도감 (${RAMEN.length}가지)
 
 형식: 이름(주소): 회사, 나라, 형태, 조리 방식, 출시, 맵기(편집부 분류), 스코빌(회사 공개값), 판매 상태. 설명.
@@ -301,4 +331,4 @@ ${RAMEN.map(ramenLine).join('\n')}
 // 사이트맵에 들어간 페이지 수와 빌드 정보
 write('build.txt', `${SITE_NAME} build ${BUILD} ${new Date().toISOString()}\n라면 ${RAMEN.length}가지, 페이지 ${urls.length}개\n`);
 console.log(`[면면] 빌드 끝: 라면 ${RAMEN.length}가지, 사이트맵 ${urls.length}쪽 → public/`);
-void SITE; void esc; void ROOT;
+void SITE; void esc; void ROOT; void CATS;
