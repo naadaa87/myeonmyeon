@@ -430,6 +430,29 @@
     });
   }
 
+  // ---------- 제휴·협찬 제안 ----------
+  var pf = $('[data-partner]');
+  if (pf) {
+    var pk = (location.search.match(/[?&]kind=([a-z]+)/) || [])[1];
+    if (pk && pf.kind.querySelector('option[value="' + pk + '"]')) pf.kind.value = pk;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-pkind]');
+      if (a) { pf.kind.value = a.dataset.pkind; setTimeout(function () { pf.company.focus({ preventScroll: true }); }, 400); }
+    });
+    pf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('.form-msg', pf), btn = $('button[type=submit]', pf), data = {};
+      ['kind', 'company', 'brand', 'name', 'role', 'email', 'phone', 'site', 'product', 'period', 'budget', 'title', 'message', 'website'].forEach(function (k) { data[k] = pf[k].value; });
+      data.agree = pf.agree.checked; data.page = document.referrer || '';
+      btn.disabled = true; msg.className = 'form-msg'; msg.textContent = '보내는 중이에요';
+      api('partner', { method: 'POST', body: data }).then(function (j) {
+        btn.disabled = false;
+        if (j.ok) { pf.reset(); msg.className = 'form-msg ok'; msg.textContent = '제안을 받았어요. 영업일 기준 3일 안에 적어 주신 이메일로 답할게요.'; track('partner', data.kind); }
+        else { msg.className = 'form-msg err'; msg.textContent = j.message || '보내지 못했어요. 잠시 뒤에 다시 보내 주세요.'; }
+      });
+    });
+  }
+
   // ---------- 공유 버튼 ----------
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-share]');

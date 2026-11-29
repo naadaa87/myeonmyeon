@@ -2,6 +2,7 @@
 // - 모으는 것: 무작위 방문자 번호(브라우저에 저장), 방문 번호, 본 페이지, 머문 시간, 스크롤 정도,
 //   들어온 경로(이전 사이트 주소와 검색어), 기기 종류, 접속 국가. 이름·IP·로그인 정보는 모으지 않아요.
 // - 원본 기록은 400일 지나면 지워요.
+import { proposalTodo } from './partner.js';
 import { json, fail, readBody, clip, oneLine, nowIso } from './util.js';
 
 const KEEP_DAYS = 400;
@@ -297,11 +298,12 @@ export async function kpi(request, env, parts) {
       db.prepare('SELECT MAX(day) AS day FROM cp_daily'),
       top(db, "SELECT slug, COUNT(*) AS pv FROM pv WHERE day >= ? AND kind = 'game' GROUP BY slug ORDER BY pv DESC LIMIT 5", addDays(today, -6)),
     ]);
+    const prop = await proposalTodo(db, today);
     const live = await db.prepare('SELECT COUNT(DISTINCT vid) AS n FROM pv WHERE ts > ?').bind(new Date(Date.now() - 5 * 60e3).toISOString()).first();
     const firstPv = await db.prepare('SELECT MIN(day) AS day FROM pv').first();
     return json({
       ok: true, today, t, y, days, live: (live && live.n) || 0, games: games.results,
-      todo: { reports: rep.results[0].n, inquiries: inq.results[0].n, flags: flg.results[0].n },
+      todo: { reports: rep.results[0].n, inquiries: inq.results[0].n, flags: flg.results[0].n, proposals: prop.fresh, propDue: prop.due, propOpen: prop.open },
       cpLast: cpLast.results[0].day || '', since: (firstPv && firstPv.day) || '',
     });
   }

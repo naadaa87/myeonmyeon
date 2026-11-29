@@ -1,7 +1,8 @@
 // 문의 받기
 import { json, fail, readBody, clip, oneLine, nowIso, ipHashOf, tooMany, logAction } from './util.js';
 
-export const INQUIRY_KINDS = { partner: '제휴·협업 제안', maker: '제조사·브랜드 문의', ad: '광고 문의', ramen: '라면 추가·정보 수정 요청', bug: '오류·불편 신고', etc: '그 밖의 문의' };
+// partner·maker·ad는 예전 문의 양식의 종류예요 (지금은 /partner/ 제안 양식으로 받아요)
+export const INQUIRY_KINDS = { ramen: '라면 추가·정보 수정 요청', bug: '오류·불편 신고', account: '회원·계정 문의', privacy: '개인정보 문의', etc: '그 밖의 문의', partner: '제휴·협업 제안', maker: '제조사·브랜드 문의', ad: '광고 문의' };
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
 export async function contact(request, env) {

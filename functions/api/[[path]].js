@@ -1,6 +1,6 @@
 // 면면 서버 기능 (Cloudflare Pages Functions)
 // 실제 처리는 server/ 폴더에 나눠 두었어요.
-// - POST /api/report (틀린 정보·새 라면 제보), /api/event (방문 통계), /api/contact (문의)
+// - POST /api/report (틀린 정보·새 라면 제보), /api/event (방문 통계), /api/contact (문의), /api/partner (제휴·협찬 제안)
 // - 회원: /api/me, /api/auth/(signup|login|logout|profile|password|delete)
 // - 라면: /api/home, /api/ramen/stats, /api/ramen/:slug (기록·표시), /api/bowls, /api/rank, /api/worldcup
 // - 후루룩클럽: /api/community/home, /api/posts, /api/events, /api/comments, /api/flag, /api/my
@@ -20,6 +20,7 @@ import { json, fail, readBody, clip, kstDay, sameOrigin, ensureSchema, assetJSON
 import { auth, currentUser, publicUser } from '../../server/auth.js';
 import { community } from '../../server/community.js';
 import { contact } from '../../server/contact.js';
+import { proposal } from '../../server/partner.js';
 import { admin } from '../../server/admin.js';
 import { ramenRoutes } from '../../server/ramen.js';
 import { levelInfo } from '../../server/growth.js';
@@ -88,6 +89,7 @@ export async function onRequest(context) {
     if (route === 'report' && request.method === 'POST') return await postReport(request, env);
     if (route === 'event' && request.method === 'POST') return await postEvent(request, env);
     if (route === 'contact' && request.method === 'POST') return await contact(request, env);
+    if (route === 'partner' && request.method === 'POST') return await proposal(request, env);
     if (route === 'admin-login' && request.method === 'POST') return await adminLogin(request, env);
     if (route === 'admin') {
       if (!env.ADMIN_PASSWORD) return fail('Cloudflare에 ADMIN_PASSWORD가 아직 없어요. README의 설정 순서를 확인해 주세요.', 503);

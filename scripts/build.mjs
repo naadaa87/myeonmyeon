@@ -8,6 +8,7 @@ import { homePage, dogamPage, ramenPage, recordPage, rankPage, rankRulesPage, ne
 import { storyHubPage, storyPage, timelinePage, wordsPage, STORIES } from './pages-story.mjs';
 import { recipeListPage, recipeWritePage, recipeViewPage } from './pages-recipes.mjs';
 import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES } from './pages-lists.mjs';
+import { partnerPage } from './pages-partner.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
 import { worldHubPage, worldCountryPage, WORLD_PAGES, worldTimelinePage, worldBrandsPage, worldBestPage } from './pages-world.mjs';
 import { labHubPage, labPages, clubPages, levelsPage, clubRulesPage, mePage, aboutPage, termsPage, privacyPage, contactPage, adminPage, notFoundPage, offlinePage } from './pages-more.mjs';
@@ -72,6 +73,7 @@ page('about', aboutPage());
 page('terms', termsPage());
 page('privacy', privacyPage());
 page('contact', contactPage());
+page('partner', partnerPage());
 page('admin', adminPage());
 page('offline', offlinePage());
 write('404.html', notFoundPage());
@@ -170,7 +172,7 @@ const urls = [
   ['/story/', '0.8'], ['/story/timeline/', '0.7'], ['/story/words/', '0.7'], ...STORIES.map((s) => [`/story/${s.s}/`, '0.7']),
   ['/lab/', '0.6'], ['/lab/map/', '0.6'], ['/lab/compare/', '0.6'], ['/lab/worldcup/', '0.6'], ['/lab/timer/', '0.6'], ['/lab/water/', '0.5'], ['/lab/heat/', '0.6'], ['/lab/pick/', '0.5'], ['/lab/quiz/', '0.5'], ['/lab/match/', '0.6'], ['/lab/quest/', '0.6'], ['/lab/chosung/', '0.5'],
   ['/club/', '0.6'], ['/club/board/', '0.6'], ['/recipes/', '0.7'], ['/club/feed/', '0.5'], ['/club/events/', '0.5'], ['/club/people/', '0.4'], ['/club/levels/', '0.4'], ['/club/rules/', '0.3'],
-  ['/about/', '0.4'], ['/contact/', '0.3'], ['/terms/', '0.2'], ['/privacy/', '0.2'],
+  ['/about/', '0.4'], ['/contact/', '0.3'], ['/partner/', '0.5'], ['/terms/', '0.2'], ['/privacy/', '0.2'],
   ...RAMEN.map((r) => [`/ramen/${r.s}/`, '0.8']),
 ];
 // 페이지 본문이 바뀐 날만 lastmod로 적어요. 바뀐 날은 scripts/lastmod.json에 남겨요

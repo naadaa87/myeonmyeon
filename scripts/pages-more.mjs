@@ -305,6 +305,7 @@ ${img('archive-card', '라면 사진 카드를 꽂아 둔 나무 서랍', 'about
     `틀린 정보를 보면 페이지 아래 ‘틀린 정보 알려 주기’로 알려 주세요.`,
   ])}</div>
 </section>
+<section class="sec" aria-labelledby="h-pt">${secHead('함께 일하기', '', 'h-pt')}<p>라면 회사와 브랜드, 행사·미디어와의 제휴는 <a href="/partner/">제휴·협찬 안내</a>에서 받아요. 대가를 받은 글과 기록에는 모두 표시를 붙이고, 랭킹 계산에서는 빼요.</p></section>
 <section class="sec about-cta"><h2>오늘 먹은 라면부터 남겨 볼까요?</h2><p><a class="btn btn-main btn-lg" href="/record/">${icon('i-plus')}한 그릇 기록</a> <a class="btn btn-line btn-lg" href="/ramen/">라면 도감 보기</a></p></section>
 </div>`;
   return layout({ title: `${SITE_NAME} 소개 | ${cfg.tagline}`, description: `${SITE_NAME}은 국내 라면을 한곳에 모아 같은 잣대로 맛을 기록하고, 먹어 본 사람들의 기록으로 순위를 매기는 라면 도감이에요.`, path: '/about/', body });
@@ -338,6 +339,7 @@ export function privacyPage() {
 <tr><td>기록·글 작성</td><td>한 그릇 기록, 게시글, 댓글, 투표, 모임 참여</td><td>서비스 제공, 랭킹 계산</td><td>지울 때까지 (탈퇴 뒤에도 ‘탈퇴한 회원’으로 남음)</td></tr>
 <tr><td>레시피 자랑</td><td>레시피 글, 사진, 따라 해 본 후기, 좋아요·저장</td><td>레시피 보여 주기, 공유 미리보기</td><td>지울 때까지 (탈퇴하면 레시피·사진·후기를 함께 지움)</td></tr>
 <tr><td>문의</td><td>이름, 이메일, 연락처(선택), 문의 내용</td><td>답변</td><td>처리 후 1년</td></tr>
+<tr><td>제휴·협찬 제안</td><td>회사·단체 이름, 담당자 이름, 부서·직함(선택), 이메일, 연락처(선택), 웹사이트(선택), 제안 내용</td><td>제안 검토와 회신, 협의</td><td>처리 후 1년</td></tr>
 <tr><td>방문 통계</td><td>브라우저에 저장한 무작위 방문 번호, 본 페이지, 머문 시간, 들어온 경로, 기기 종류</td><td>서비스 개선</td><td>400일</td></tr>
 </tbody></table>
 <p>사진은 올리기 전에 브라우저에서 크기를 줄이고, 찍은 위치와 기기 정보(EXIF)를 지운 뒤 저장해요.</p>
@@ -353,11 +355,11 @@ ${cfg.kpiBeacon ? '<p>방문 통계 일부는 운영자가 함께 운영하는 �
 }
 
 export function contactPage() {
-  const KINDS = { partner: '제휴·협업 제안', maker: '제조사·브랜드 문의', ad: '광고 문의', ramen: '라면 추가·정보 수정 요청', bug: '오류·불편 신고', etc: '그 밖의 문의' };
+  const KINDS = { ramen: '라면 추가·정보 수정 요청', bug: '오류·불편 신고', account: '회원·계정 문의', privacy: '개인정보 문의', etc: '그 밖의 문의' };
   const body = `<div class="wrap wrap-narrow">
 ${crumbs([['/', SITE_NAME], ['/contact/', '문의하기']])}
-<section class="page-head page-head-sm"><h1>문의하기</h1><p>제휴, 제조사 문의, 라면 정보 수정 요청을 받아요. 영업일 기준 3일 안에 이메일로 답할게요.</p></section>
-<p class="notice">${SITE_NAME}은 돈을 받고 랭킹 순위를 바꾸거나 기록을 지우지 않아요. 이런 제안에는 답하지 않아요.</p>
+<section class="page-head page-head-sm"><h1>문의하기</h1><p>라면 정보 수정 요청, 오류 신고, 회원·개인정보 문의를 받아요. 영업일 기준 3일 안에 이메일로 답할게요.</p></section>
+<a class="notice notice-link" href="/partner/"><b>제휴·협찬·광고 제안은 따로 받아요</b><span>신제품 정보 등록, 시식단, 콘텐츠 협업, 행사, 라면몰 제휴는 제휴·협찬 안내에서 할 수 있는 일을 보고 제안해 주세요. →</span></a>
 <form class="contact-form" data-contact>
 <label class="field"><span>문의 종류</span><select name="kind" required><option value="">골라 주세요</option>${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
 <div class="field-row"><label class="field"><span>이름 (담당자)</span><input name="name" maxlength="40" required autocomplete="name"></label><label class="field"><span>회사·단체 (선택)</span><input name="org" maxlength="60" autocomplete="organization"></label></div>
@@ -370,7 +372,7 @@ ${crumbs([['/', SITE_NAME], ['/contact/', '문의하기']])}
 <button class="btn btn-main btn-lg" type="submit">보내기</button>
 </form>
 </div>`;
-  return layout({ title: `문의하기 | ${SITE_NAME}`, description: `${SITE_NAME} 제휴, 제조사 문의, 라면 정보 수정 요청`, path: '/contact/', body });
+  return layout({ title: `문의하기 | ${SITE_NAME}`, description: `${SITE_NAME} 라면 정보 수정 요청, 오류 신고, 회원·개인정보 문의`, path: '/contact/', body });
 }
 
 // ---------- 운영 관리 ----------
@@ -378,11 +380,11 @@ export function adminPage() {
   const NAV = [
     ['', [['home', '대시보드']]],
     ['지표', [['kpi/overview', '한눈에 보기'], ['kpi/content', '페이지·라면'], ['kpi/traffic', '유입 경로'], ['kpi/shop', '구매·전환'], ['kpi/engage', '검색·참여'], ['kpi/live', '실시간']]],
-    ['운영', [['content', '원고 관리'], ['photos', '라면 사진'], ['reports', '제보·오류', 'reports'], ['inquiries', '문의함', 'inquiries'], ['community', '커뮤니티', 'flags'], ['demo', '시험 데이터']]],
+    ['운영', [['content', '원고 관리'], ['photos', '라면 사진'], ['reports', '제보·오류', 'reports'], ['inquiries', '문의함', 'inquiries'], ['proposals', '제휴·협찬', 'proposals'], ['community', '커뮤니티', 'flags'], ['demo', '시험 데이터']]],
     ['라면몰', [['shop', '쇼핑 링크'], ['coupang', '쿠팡 실적 입력']]],
     ['설정', [['settings', '설정·도움말']]],
   ];
-  const panels = ['home', 'kpi-overview', 'kpi-content', 'kpi-traffic', 'kpi-shop', 'kpi-engage', 'kpi-live', 'content', 'photos', 'reports', 'inquiries', 'community', 'demo', 'shop', 'coupang', 'settings'];
+  const panels = ['home', 'kpi-overview', 'kpi-content', 'kpi-traffic', 'kpi-shop', 'kpi-engage', 'kpi-live', 'content', 'photos', 'reports', 'inquiries', 'proposals', 'community', 'demo', 'shop', 'coupang', 'settings'];
   const body = `<section class="adm" data-admin data-repo="${esc(cfg.githubRepo || '')}" data-branch="${esc(cfg.githubBranch || 'main')}">
 <div class="adm-login" data-login>
 <p class="brand">${'<span class="brand-mark"><span class="brand-t">' + esc(SITE_NAME) + '</span><i class="brand-dot"></i></span>'}</p>

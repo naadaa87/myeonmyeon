@@ -4,6 +4,7 @@ import { adminShop } from './shop.js';
 import { deleteClub, deleteEvent, deletePost, deleteUser, hashPassword } from './auth.js';
 import { removeComment, removeBowl } from './community.js';
 import { demoData } from './demo.js';
+import { adminProposals } from './partner.js';
 import { kpi, coupangResults } from './kpi.js';
 import { deleteRecipe, removeReview, setImagesHidden } from './recipes.js';
 
@@ -74,6 +75,9 @@ export async function admin(request, env, parts) {
       return json({ ok: true });
     }
   }
+
+  // 제휴·협찬 제안
+  if (section === 'proposals') return adminProposals(request, env, id);
 
   // 시험 데이터 넣기·지우기
   if (section === 'demo') return demoData(request, env, parts.slice(1));

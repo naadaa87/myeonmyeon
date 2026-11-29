@@ -232,6 +232,7 @@
     photos: ['라면 사진', '운영', loadPhotos],
     reports: ['제보·오류', '운영', loadReports],
     inquiries: ['문의함', '운영', loadInq],
+    proposals: ['제휴·협찬', '운영', loadProp],
     community: ['커뮤니티', '운영', loadCm],
     demo: ['시험 데이터', '운영', loadDemo],
     shop: ['쇼핑 링크', '라면몰', loadShop],
@@ -264,7 +265,7 @@
   function refreshCounts() {
     api('kpi/dash').then(function (j) {
       if (!j.ok) return;
-      ['reports', 'inquiries', 'flags'].forEach(function (k) {
+      ['reports', 'inquiries', 'flags', 'proposals'].forEach(function (k) {
         var el = $('[data-count="' + k + '"]', root);
         if (el) { el.textContent = j.todo[k]; el.hidden = !j.todo[k]; }
       });
@@ -351,6 +352,7 @@
       var todo = [
         ['#/reports', '새 제보·오류', j.todo.reports, '틀린 정보와 새 라면 제보예요. 원고를 고친 뒤 처리 완료로 옮겨 주세요.'],
         ['#/inquiries', '새 문의', j.todo.inquiries, '문의하기 양식으로 들어온 글이에요.'],
+        ['#/proposals', '새 제휴·협찬 제안', j.todo.proposals || 0, '영업일 기준 3일 안에 첫 회신을 약속했어요.' + (j.todo.propDue ? ' 연락할 날이 지난 제안도 ' + j.todo.propDue + '건 있어요.' : '')],
         ['#/community', '커뮤니티 신고', j.todo.flags, '회원이 신고한 글·댓글·기록이에요.'],
       ];
       var cpGap = j.cpLast ? Math.round((Date.parse(j.today) - Date.parse(j.cpLast)) / 86400e3) : null;
@@ -603,7 +605,7 @@
           '<label class="field"><span>취소 건수</span><input name="cancels" inputmode="numeric" placeholder="0"></label>' +
           '<label class="field cp-memo"><span>메모</span><input name="memo" maxlength="100" placeholder="예: 블로그 글 올린 날"></label>' +
           '<button class="btn btn-main" type="submit">저장</button></form>') +
-        card('한꺼번에 붙여 넣기', '<p class="small muted">한 줄에 하루씩, 날짜 다음에 클릭 · 구매 건수 · 합산 금액 · 수익 · 취소 순서로 숫자가 오면 돼요. 쿠팡 리포트 표를 그대로 복사해도 순서가 같으면 읽어요.</p><textarea rows="5" data-paste placeholder="2026-11-17\t12\t1\t32,600\t978\n2026-11-18\t8\t0\t0\t0"></textarea><div class="row-btns"><button type="button" class="btn btn-sub" data-preview>미리 보기</button></div><div data-prev></div>') +
+        card('한꺼번에 붙여 넣기', '<p class="small muted">한 줄에 하루씩, 날짜 다음에 클릭 · 구매 건수 · 합산 금액 · 수익 · 취소 순서로 숫자가 오면 돼요. 쿠팡 리포트 표를 그대로 복사해도 순서가 같으면 읽어요. <span class="cp-eg">형식 예시(실제 실적 아님): 2026-11-01 　12 　1 　32,600 　978</span></p><textarea rows="5" data-paste placeholder="여기에 쿠팡 리포트 표를 붙여 넣어 주세요"></textarea><div class="row-btns"><button type="button" class="btn btn-sub" data-preview>미리 보기</button></div><div data-prev></div>') +
         card('넣은 실적', tableHTML(['날짜', '우리 사이트 클릭', '쿠팡 클릭', '구매 건수', '합산 금액', '수익', '취소', '전환율', ''], j.rows.map(function (x) {
           var ourC = ours[x.day];
           return [md(x.day) + (x.memo ? '<br><small class="muted">' + esc(x.memo) + '</small>' : ''), ourC == null ? '–' : N(ourC), N(x.clicks), N(x.orders), W(x.gmv), W(x.commission), N(x.cancels), ourC ? P(pct(x.orders, ourC), 1) : '–',
@@ -742,7 +744,7 @@
   var chipsHTML = function (cur, list, attr) {
     return '<div class="row-btns" role="radiogroup">' + list.map(function (x) { return '<button type="button" class="chip" role="radio" aria-checked="' + (cur === x[0]) + '" ' + attr + '="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   };
-  var IKIND = { partner: '제휴·협업', maker: '제조사·브랜드', ad: '광고', ramen: '라면 추가·수정', bug: '오류·불편', etc: '그 밖의 문의' };
+  var IKIND = { partner: '제휴·협업', maker: '제조사·브랜드', ad: '광고', ramen: '라면 추가·수정', bug: '오류·불편', account: '회원·계정', privacy: '개인정보', etc: '그 밖의 문의' };
   var inqStatus = 'new';
   function loadInq(p) {
     p.innerHTML = chipsHTML(inqStatus, [['new', '새 문의'], ['done', '답변함'], ['all', '전체']], 'data-ist') + '<div data-list><p class="muted">불러오는 중이에요</p></div>';
@@ -782,6 +784,139 @@
     if (b.hasAttribute('data-del')) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요'; return; }
       api('inquiries/' + id, { method: 'DELETE' }).then(function (j) { if (j.ok) { cardEl.remove(); RS.toast('지웠어요'); refreshCounts(); } });
+    }
+  });
+
+  // ---------- 제휴·협찬 ----------
+  var PROP = { list: [], kinds: {}, stages: {}, budgets: {}, counts: {}, stage: 'open', kind: '', q: '' };
+  var OPEN_ST = ['new', 'review', 'replied', 'talk', 'doing'];
+  var TPL = {
+    first: ['첫 회신', function (r) {
+      return r.name + '님, 안녕하세요. 면면 운영팀입니다.\n' + r.company + '에서 보내 주신 ‘' + (r.title || PROP.kinds[r.kind]) + '’ 제안 잘 받았습니다.\n\n' +
+        '내용을 살펴보고 진행할 수 있는 범위와 일정을 정리해 다시 연락드리겠습니다. 아래 내용을 함께 알려 주시면 검토가 빨라집니다.\n' +
+        '- 희망 일정과 기간\n- 대상 제품과 수량(시식·협찬일 때)\n- 기대하시는 결과물과 공개 채널\n\n' +
+        '참고로 면면은 랭킹과 회원 기록을 대가로 바꾸지 않으며, 대가를 받은 글과 기록에는 ‘광고’ 또는 ‘협찬’ 표시를 붙입니다. 자세한 원칙은 https://myeonmyeon.com/partner/ 에 정리해 두었습니다.\n\n감사합니다.\n면면 운영팀';
+    }],
+    sample: ['시식단 진행 안내', function (r) {
+      return r.name + '님, 안녕하세요. 면면 운영팀입니다.\n시식단 제안 감사합니다. 면면의 시식단은 이렇게 진행합니다.\n\n' +
+        '1. 인원과 일정을 먼저 정한 뒤 제품을 받습니다.\n2. 참여 회원은 직접 끓여 먹고 한 그릇 기록을 남깁니다. 좋은 평을 쓰는 조건은 두지 않습니다.\n' +
+        '3. 받은 제품으로 남긴 기록에는 모두 ‘제품을 받았어요’ 표시가 붙고, 랭킹 계산에서는 빠집니다.\n4. 끝나면 참여 인원과 기록 수, 조회 수를 정리해 보내 드립니다.\n\n' +
+        '진행을 원하시면 제품 이름, 보내 주실 수량, 희망 일정을 알려 주세요.\n\n감사합니다.\n면면 운영팀';
+    }],
+    rank: ['순위 관련 거절', function (r) {
+      return r.name + '님, 안녕하세요. 면면 운영팀입니다.\n보내 주신 제안 감사합니다.\n\n' +
+        '면면은 순위, 별점, 회원 기록을 대가를 받고 바꾸거나 가리지 않고 있어 이번 제안은 진행하기 어렵습니다. 너그럽게 이해 부탁드립니다.\n\n' +
+        '대신 신제품 정보 등록(비용 없음)이나, 표시를 붙여 진행하는 시식단·콘텐츠 협업은 함께할 수 있습니다. 관심 있으시면 편하게 회신 주세요.\n\n감사합니다.\n면면 운영팀';
+    }],
+    hold: ['보류 안내', function (r) {
+      return r.name + '님, 안녕하세요. 면면 운영팀입니다.\n보내 주신 ‘' + (r.title || PROP.kinds[r.kind]) + '’ 제안을 잘 살펴보았습니다.\n\n' +
+        '지금은 운영 일정상 바로 진행하기 어려워, 조건이 맞는 시점에 다시 연락드리려 합니다. 그 사이 일정이나 내용이 바뀌면 언제든 알려 주세요.\n\n감사합니다.\n면면 운영팀';
+    }],
+  };
+  var kday = function () { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); };
+  function loadProp(p) {
+    api('proposals').then(function (j) {
+      if (j._status !== 200) { p.innerHTML = '<p class="notice">' + esc(j.message || '불러오지 못했어요.') + '</p>'; return; }
+      PROP.list = j.proposals; PROP.kinds = j.kinds; PROP.stages = j.stages; PROP.budgets = j.budgets; PROP.counts = j.counts;
+      var today = kday();
+      var open = j.proposals.filter(function (r) { return OPEN_ST.indexOf(r.status) >= 0; });
+      var due = open.filter(function (r) { return r.next_at && r.next_at <= today; }).length;
+      var won = j.proposals.filter(function (r) { return r.status === 'done'; }).reduce(function (n, r) { return n + (r.amount || 0); }, 0);
+      var chips = [['open', '진행 중인 제안 ' + open.length]].concat(Object.keys(j.stages).map(function (k) { return [k, j.stages[k] + ' ' + (j.counts[k] || 0)]; })).concat([['all', '전체 ' + j.proposals.length]]);
+      p.innerHTML = '<div class="kpi-grid kpi-4">' + kpiCard('새 제안', N(j.counts.new || 0), '첫 회신 전') + kpiCard('열린 제안', N(open.length), '새 제안부터 진행 중까지') +
+        kpiCard('연락할 날 지남', N(due), '다음 연락일이 오늘이거나 지난 제안') + kpiCard('완료 금액', W(won), '완료로 옮긴 제안의 금액 합계') + '</div>' +
+        '<div class="notice small"><b>처리 순서</b><ol><li>새 제안은 영업일 기준 3일 안에 첫 회신을 보내고 ‘첫 회신함’으로 옮겨요. 회신 문안을 복사해 쓰면 빨라요.</li><li>협의가 시작되면 ‘협의 중’, 계약이나 일정이 정해지면 ‘진행 중’으로 옮기고 다음 연락일과 금액을 적어요.</li><li>순위·기록을 바꾸는 제안은 ‘정중히 거절’로 옮겨요. 바뀐 내용은 아래 기록에 남아요.</li></ol></div>' +
+        '<div class="prop-tools">' + chipsHTML(PROP.stage, chips, 'data-pst') +
+        '<div class="prop-filter"><select data-pkind aria-label="제안 종류"><option value="">모든 종류</option>' + Object.keys(j.kinds).map(function (k) { return '<option value="' + k + '"' + (PROP.kind === k ? ' selected' : '') + '>' + esc(j.kinds[k]) + '</option>'; }).join('') + '</select>' +
+        '<input type="search" data-pq placeholder="회사, 담당자, 이메일, 내용 찾기" value="' + esc(PROP.q) + '"><button type="button" class="btn btn-ghost btn-sm" data-pcsv>CSV 내려받기</button></div></div>' +
+        '<div data-plist></div>';
+      RS.radioGroup($('[role="radiogroup"]', p), function (b) { PROP.stage = b.dataset.pst; paintProp(); });
+      $('[data-pkind]', p).addEventListener('change', function (e) { PROP.kind = e.target.value; paintProp(); });
+      $('[data-pq]', p).addEventListener('input', function (e) { PROP.q = e.target.value.trim(); paintProp(); });
+      paintProp();
+    }).catch(function () { failBox(p); });
+  }
+  function propRows() {
+    var q = PROP.q.toLowerCase();
+    return PROP.list.filter(function (r) {
+      if (PROP.stage === 'open' && OPEN_ST.indexOf(r.status) < 0) return false;
+      if (PROP.stage !== 'open' && PROP.stage !== 'all' && r.status !== PROP.stage) return false;
+      if (PROP.kind && r.kind !== PROP.kind) return false;
+      if (q && [r.company, r.brand, r.name, r.email, r.title, r.message, r.product, r.memo].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) {
+      var an = a.next_at || '9999', bn = b.next_at || '9999';
+      if (PROP.stage === 'open' && an !== bn) return an < bn ? -1 : 1;
+      return b.id - a.id;
+    });
+  }
+  function paintProp() {
+    var box = $('#a-proposals [data-plist]'); if (!box) return;
+    var rows = propRows(), today = kday();
+    if (!rows.length) { box.innerHTML = empty(PROP.list.length ? '조건에 맞는 제안이 없어요.' : '아직 들어온 제안이 없어요. 공개 페이지는 /partner/ 예요.'); return; }
+    box.innerHTML = rows.map(function (r) {
+      var late = r.next_at && r.next_at <= today && OPEN_ST.indexOf(r.status) >= 0;
+      var info = [['회사·단체', r.company], ['브랜드·제품', r.brand], ['담당자', r.name + (r.role ? ' · ' + r.role : '')], ['이메일', '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>'],
+        ['연락처', r.phone], ['웹사이트', r.site ? '<a href="' + esc(/^https?:/i.test(r.site) ? r.site : 'https://' + r.site) + '" target="_blank" rel="noopener noreferrer">' + esc(r.site) + '</a>' : ''],
+        ['관련 제품', r.product], ['희망 시기', r.period], ['예산', PROP.budgets[r.budget] || ''], ['받은 때', fmtTime(r.created_at)]].filter(function (x) { return x[1]; });
+      return '<article class="prop st-' + r.status + (late ? ' late' : '') + '" data-pid="' + r.id + '">' +
+        '<div class="prop-head"><span class="badge prop-st">' + esc(PROP.stages[r.status] || r.status) + '</span><b>' + esc(r.company) + (r.brand ? ' · ' + esc(r.brand) : '') + '</b>' +
+        '<span class="muted small">' + esc(PROP.kinds[r.kind] || r.kind) + ' · ' + esc(fmtTime(r.created_at)) + '</span>' +
+        (r.next_at ? '<span class="prop-next">' + (late ? '연락할 날 지남 ' : '다음 연락 ') + md(r.next_at) + '</span>' : '') + (r.amount ? '<span class="prop-amt">' + W(r.amount) + '</span>' : '') + '</div>' +
+        (r.title ? '<p class="prop-title">' + esc(r.title) + '</p>' : '') +
+        '<details' + (r.status === 'new' ? ' open' : '') + '><summary>내용과 처리 기록</summary>' +
+        '<dl class="prop-info">' + info.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + (/<a /.test(x[1]) ? x[1] : esc(x[1])) + '</dd></div>'; }).join('') + '</dl>' +
+        '<p class="report-msg">' + esc(r.message) + '</p>' +
+        '<form class="prop-form" data-pform><div class="prop-grid">' +
+        '<label class="field"><span>단계</span><select name="status">' + Object.keys(PROP.stages).map(function (k) { return '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + esc(PROP.stages[k]) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>다음 연락일</span><input type="date" name="next_at" value="' + esc(r.next_at || '') + '"></label>' +
+        '<label class="field"><span>금액(원)</span><input name="amount" inputmode="numeric" value="' + (r.amount || '') + '" placeholder="0"></label></div>' +
+        '<label class="field"><span>기록 한 줄 (선택)</span><input name="note" maxlength="200" placeholder="예: 전화로 일정 협의, 견적 보냄"></label>' +
+        '<label class="field"><span>메모</span><textarea name="memo" rows="3" maxlength="2000" placeholder="조건, 담당자 성향, 다음에 할 일">' + esc(r.memo || '') + '</textarea></label>' +
+        '<div class="row-btns"><button class="btn btn-main btn-sm" type="submit">저장</button>' +
+        '<a class="btn btn-sub btn-sm" href="mailto:' + encodeURIComponent(r.email) + '?subject=' + encodeURIComponent('[면면] ' + (r.title || PROP.kinds[r.kind]) + ' 제안 회신드립니다') + '">이메일 쓰기</a>' +
+        '<select class="btn btn-ghost btn-sm" data-tpl aria-label="회신 문안 복사"><option value="">회신 문안 복사</option>' + Object.keys(TPL).map(function (k) { return '<option value="' + k + '">' + TPL[k][0] + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-pdel>지우기</button></div></form>' +
+        '<ol class="prop-log">' + (r.log || []).slice().reverse().map(function (l) { return '<li><b>' + esc(PROP.stages[l.st] || l.st) + '</b> ' + esc(fmtTime(l.at)) + (l.note ? ' · ' + esc(l.note) : '') + '</li>'; }).join('') + '</ol>' +
+        '</details></article>';
+    }).join('');
+  }
+  $('#a-proposals').addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-pform]'); if (!f) return;
+    e.preventDefault();
+    var el = f.closest('[data-pid]'), id = el.dataset.pid, fe = f.elements;
+    var body = { status: fe.status.value, next_at: fe.next_at.value, amount: fe.amount.value, memo: fe.memo.value, note: fe.note.value };
+    post('proposals/' + id, body).then(function (j) {
+      if (!j.ok) { RS.toast(j.message || '저장하지 못했어요'); return; }
+      var r = PROP.list.filter(function (x) { return String(x.id) === id; })[0];
+      if (r) { PROP.counts[r.status]--; r.status = body.status; PROP.counts[r.status] = (PROP.counts[r.status] || 0) + 1; r.next_at = body.next_at; r.amount = Number(String(body.amount).replace(/[^\d]/g, '')) || 0; r.memo = body.memo; r.log = j.log; }
+      RS.toast('저장했어요'); refreshCounts(); paintProp();
+    });
+  });
+  $('#a-proposals').addEventListener('change', function (e) {
+    var t = e.target.closest('[data-tpl]'); if (!t || !t.value) return;
+    var id = t.closest('[data-pid]').dataset.pid, r = PROP.list.filter(function (x) { return String(x.id) === id; })[0];
+    RS.copyText(TPL[t.value][1](r), TPL[t.value][0] + ' 문안을 복사했어요. 메일에 붙여 넣고 다듬어 보내세요.');
+    t.value = '';
+  });
+  $('#a-proposals').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-pcsv')) {
+      var head = ['번호', '받은 때', '단계', '종류', '회사', '브랜드', '담당자', '직함', '이메일', '연락처', '웹사이트', '관련 제품', '희망 시기', '예산', '제목', '내용', '다음 연락일', '금액', '메모'];
+      var cell = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var lines = [head.join(',')].concat(propRows().map(function (r) { return [r.id, r.created_at, PROP.stages[r.status], PROP.kinds[r.kind], r.company, r.brand, r.name, r.role, r.email, r.phone, r.site, r.product, r.period, PROP.budgets[r.budget] || '', r.title, r.message, r.next_at, r.amount, r.memo].map(cell).join(','); }));
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = '면면_제휴협찬_' + kday() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if (b.hasAttribute('data-pdel')) {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요'; return; }
+      var el = b.closest('[data-pid]'), id = el.dataset.pid;
+      api('proposals/' + id, { method: 'DELETE' }).then(function (j) {
+        if (!j.ok) { RS.toast('지우지 못했어요'); return; }
+        PROP.list = PROP.list.filter(function (x) { return String(x.id) !== id; }); el.remove(); RS.toast('지웠어요'); refreshCounts();
+      });
     }
   });
 
