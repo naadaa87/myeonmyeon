@@ -222,39 +222,42 @@
         else { since = Date.now(); store.set('mm-ses', { id: stat.sid, t: Date.now() }); }
       });
       window.addEventListener('pagehide', flush);
-      // 구매 버튼: 쿠팡 파트너스 링크가 있으면 그 링크로 바로 보내고, 누른 기록은 따로 남겨요
-      var PL = null;
-      try { PL = JSON.parse(sessionStorage.getItem('mm-pl') || 'null'); } catch (e) { PL = null; }
-      var applyPL = function () {
-        if (!PL) return;
-        $$('a[data-buy][href^="/go/"]').forEach(function (a) {
-          var u = PL[a.dataset.buy]; if (!u) return;
-          a.dataset.go = a.getAttribute('href'); a.href = u;
-        });
-      };
-      if (PL) applyPL();
-      else fetch('/api/shoplinks').then(function (r) { return r.json(); }).then(function (j) {
-        PL = (j && j.links) || {};
-        try { sessionStorage.setItem('mm-pl', JSON.stringify(PL)); } catch (e) { /* 무시 */ }
-        applyPL();
-      }).catch(function () { PL = {}; });
-      var tagged = function (h) { return h + (h.indexOf('?') > -1 ? '&' : '?') + 'vi=' + stat.vid + '&si=' + stat.sid + '&pg=' + encodeURIComponent(location.pathname); };
-      var tag = function (e) {
-        var a = e.target.closest && e.target.closest('a[data-buy], a[href^="/go/"]');
-        if (!a || a.dataset.tagged) return;
-        if (!a.dataset.go && PL && PL[a.dataset.buy] && /^\/go\//.test(a.getAttribute('href') || '')) { a.dataset.go = a.getAttribute('href'); a.href = PL[a.dataset.buy]; }
-        a.dataset.tagged = '1';
-        if (a.dataset.go) {
-          if (e.type === 'click') { try { fetch(tagged(a.dataset.go) + '&log=1', { keepalive: true, credentials: 'same-origin' }); } catch (x) { /* 무시 */ } }
-          else a.dataset.tagged = '';
-          return;
-        }
-        a.href = tagged(a.getAttribute('href'));
-      };
-      document.addEventListener('pointerdown', tag, true);
-      document.addEventListener('click', tag, true);
     })();
   }
+  // 구매 버튼 처리는 방문 통계를 끈 사람에게도 똑같이 적용해요 (클릭 기록만 통계를 켠 경우에 남겨요)
+  (function () {
+  // 구매 버튼: 쿠팡 파트너스 링크가 있으면 그 링크로 바로 보내고, 누른 기록은 따로 남겨요
+  var PL = null;
+  try { PL = JSON.parse(sessionStorage.getItem('mm-pl2') || 'null'); } catch (e) { PL = null; }
+  var applyPL = function () {
+    if (!PL) return;
+    $$('a[data-buy][href^="/go/"]').forEach(function (a) {
+      var u = PL[a.dataset.buy]; if (!u) return;
+      a.dataset.go = a.getAttribute('href'); a.href = u;
+    });
+  };
+  if (PL) applyPL();
+  else fetch('/api/shoplinks').then(function (r) { return r.json(); }).then(function (j) {
+    PL = (j && j.links) || {};
+    try { sessionStorage.setItem('mm-pl2', JSON.stringify(PL)); } catch (e) { /* 무시 */ }
+    applyPL();
+  }).catch(function () { PL = {}; });
+  var tagged = function (h) { return stat ? h + (h.indexOf('?') > -1 ? '&' : '?') + 'vi=' + stat.vid + '&si=' + stat.sid + '&pg=' + encodeURIComponent(location.pathname) : h; };
+  var tag = function (e) {
+    var a = e.target.closest && e.target.closest('a[data-buy], a[href^="/go/"]');
+    if (!a || a.dataset.tagged) return;
+    if (!a.dataset.go && PL && PL[a.dataset.buy] && /^\/go\//.test(a.getAttribute('href') || '')) { a.dataset.go = a.getAttribute('href'); a.href = PL[a.dataset.buy]; }
+    a.dataset.tagged = '1';
+    if (a.dataset.go) {
+      if (e.type === 'click') { try { fetch(tagged(a.dataset.go) + '&log=1', { keepalive: true, credentials: 'same-origin' }); } catch (x) { /* 무시 */ } }
+      else a.dataset.tagged = '';
+      return;
+    }
+    a.href = tagged(a.getAttribute('href'));
+  };
+  document.addEventListener('pointerdown', tag, true);
+  document.addEventListener('click', tag, true);
+  })();
   // 개인정보처리방침의 ‘방문 통계 끄기’
   $$('[data-notrack]').forEach(function (b) {
     var paint = function () {
