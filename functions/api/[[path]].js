@@ -21,6 +21,7 @@ import { auth, currentUser, publicUser } from '../../server/auth.js';
 import { community } from '../../server/community.js';
 import { contact } from '../../server/contact.js';
 import { proposal } from '../../server/partner.js';
+import { publicLinks } from '../../server/shop.js';
 import { admin } from '../../server/admin.js';
 import { ramenRoutes } from '../../server/ramen.js';
 import { levelInfo } from '../../server/growth.js';
@@ -84,6 +85,7 @@ export async function onRequest(context) {
     // 다른 사이트에서 몰래 보내는 요청은 받지 않아요 (운영 관리는 비밀번호 헤더로 따로 확인)
     if (write && route !== 'admin' && route !== 'admin-login' && route !== 'event' && !sameOrigin(request)) return fail('이 사이트에서 보낸 요청만 받아요.', 403);
     await ensureSchema(env.DB);
+    if (route === 'shoplinks' && request.method === 'GET') return await publicLinks(env);
     if (route === 'img' && request.method === 'GET') return await serveImage(env, String(parts[1] || ''), parts[2] === 's');
 
     if (route === 'report' && request.method === 'POST') return await postReport(request, env);

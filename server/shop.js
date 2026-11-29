@@ -24,6 +24,8 @@ export async function go(request, env, id) {
       }
     } catch (e) { /* 표가 아직 없으면 그냥 보내요 */ }
   }
+  // 파트너스 링크로 바로 이동한 클릭은 기록만 남기고 끝내요 (화면 스크립트가 보내요)
+  if (new URL(request.url).searchParams.get('log') === '1') return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   return new Response(null, { status: 302, headers: { location: target, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer-when-downgrade' } });
 }
 
@@ -100,4 +102,16 @@ export async function adminShop(request, env, parts) {
     return json({ ok: true, made, left: Math.max(0, need - made) });
   }
   return fail('없는 주소예요.', 404);
+}
+
+// 화면에서 쓰는 파트너스 링크 목록 (구매 버튼이 쿠팡 파트너스 링크로 바로 가도록)
+export async function publicLinks(env) {
+  let links = {};
+  if (env.DB) {
+    try {
+      const { results } = await env.DB.prepare('SELECT id, url FROM shop_links').all();
+      for (const r of results) if (/^https:\/\/link\.coupang\.com\/a\/[A-Za-z0-9]+$/.test(r.url)) links[r.id] = r.url;
+    } catch (e) { links = {}; }
+  }
+  return new Response(JSON.stringify({ ok: true, links }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
