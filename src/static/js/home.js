@@ -47,10 +47,10 @@
       return '<div class="feed-col"><h3>' + ico(icon) + title + '</h3>' + (inner || '<p class="small muted">' + emptyText + '</p>') + '<p style="margin-top:8px"><a class="more-link" href="' + href + '">더 보기' + ico('i-chev') + '</a></p></div>';
     };
     box.innerHTML =
-      col('게시판 새 글', 'i-chat', '/club/board/', posts.length ? '<ul class="mini-list">' + posts.map(function (p) {
+      col('자유 게시판 새 글', 'i-chat', '/club/board/', posts.length ? '<ul class="mini-list">' + posts.map(function (p) {
         return '<li><a href="/club/post/?id=' + p.id + '"><span class="badge-cat c-' + p.cat + '">' + esc(D.POST_CATS[p.cat] || '') + '</span> <b>' + esc(p.title) + '</b><span class="mini-meta">' + (p.gone ? '탈퇴한 회원' : esc(p.nick)) + ' · ' + MM.ago(p.created_at) + (p.comments ? ' · 댓글 ' + p.comments : '') + '</span></a></li>';
       }).join('') + '</ul>' : '', '첫 글을 기다리고 있어요.') +
-      col('방금 남긴 한 그릇', 'i-bowl', '/club/feed/', bowls.length ? '<ul class="mini-list">' + bowls.map(function (b) {
+      col('면면 리뷰', 'i-bowl', '/club/feed/', bowls.length ? '<ul class="mini-list">' + bowls.map(function (b) {
         var r = MM.BY[b.slug];
         return r ? '<li><a href="/ramen/' + b.slug + '/#bowls"><b>' + esc(r.n) + '</b> ' + MM.starsSVG(b.rating / 2) + (b.demo ? ' <span class="tag-demo">시험</span>' : '') + '<span class="mini-meta">' + (b.gone ? '탈퇴한 회원' : esc(b.nick)) + ' · ' + MM.ago(b.updated_at) + '</span></a></li>' : '';
       }).join('') + '</ul>' : '', '아직 기록이 없어요. 첫 그릇을 남겨 주세요.') +

@@ -450,7 +450,7 @@ export function rankPage() {
 <p>별점을 그대로 평균 내지 않고, 기록이 적은 라면이 우연히 위로 뛰지 않게 보정해서 매일 다시 계산해요. <a href="/rank/rules/">평가 기준 보기</a></p>
 </section>
 <div class="rank" data-rank>
-<div class="tabs" role="tablist" aria-label="랭킹 종류">${RANK_TABS.map(([k, l], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-type="${k}">${l}</button>`).join('')}<a class="tab-link" href="/club/people/">사람 랭킹</a></div>
+<div class="tabs" role="tablist" aria-label="랭킹 종류">${RANK_TABS.map(([k, l], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-type="${k}">${l}</button>`).join('')}<a class="tab-link" href="/club/people/">회원 랭킹</a></div>
 <div class="chips" data-sub hidden></div>
 <p class="rank-desc" data-desc></p>
 <div data-list><p class="muted">불러오는 중이에요</p></div>
@@ -547,7 +547,7 @@ export function newPage() {
 <h2 class="side-title">새 라면을 봤나요?</h2>
 <p>편의점이나 마트에서 처음 보는 라면을 만났다면 알려 주세요. 확인한 뒤 도감에 넣고, 제보가 반영되면 점수 10점을 드려요.</p>
 <button type="button" class="btn btn-main btn-block" data-report="" data-kind="newramen">${icon('i-new')}새 라면 제보하기</button>
-<p class="small muted">후루룩클럽 게시판의 ‘신상 제보’ 말머리로 사진과 함께 올려도 돼요.</p>
+<p class="small muted">후루룩클럽 자유 게시판의 ‘신상 제보’ 말머리로 사진과 함께 올려도 돼요.</p>
 </aside>
 </div>
 <section class="sec" aria-labelledby="h-recent">

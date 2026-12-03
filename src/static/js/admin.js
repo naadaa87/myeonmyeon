@@ -64,7 +64,7 @@
     if (m) return gameName(m[1]);
     if (PAGES[p]) return PAGES[p];
     m = String(p || '').match(/^\/club\/([a-z-]+)\//);
-    if (m) return '후루룩클럽 · ' + ({ board: '게시판', post: '글', feed: '한 그릇 피드', events: '시식회·번개', event: '모임', people: '사람 랭킹', u: '회원 도감', levels: '등급 안내', rules: '이용 규칙', write: '글쓰기' }[m[1]] || m[1]);
+    if (m) return '후루룩클럽 · ' + ({ board: '자유 게시판', post: '글', feed: '면면 리뷰', events: '시식회·번개', event: '모임', people: '회원 랭킹', u: '회원 도감', levels: '등급 안내', rules: '이용 규칙', write: '글쓰기' }[m[1]] || m[1]);
     return p;
   };
   var pageCell = function (p) { return '<a href="' + esc(p) + '" target="_blank" rel="noopener">' + esc(pageName(p)) + '</a><br><small class="muted">' + esc(p) + '</small>'; };

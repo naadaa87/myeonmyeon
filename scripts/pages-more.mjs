@@ -212,7 +212,7 @@ function waterHTML() {
 }
 
 // ---------- 후루룩클럽 ----------
-const CM_TABS = [['/club/', '클럽 홈'], ['/club/board/', '게시판'], ['/recipes/', '레시피 자랑'], ['/club/feed/', '한 그릇 피드'], ['/club/events/', '시식회·번개'], ['/club/people/', '사람 랭킹'], ['/club/levels/', '등급 안내']];
+const CM_TABS = [['/club/', '클럽 홈'], ['/club/people/', '회원 랭킹'], ['/club/feed/', '면면 리뷰'], ['/recipes/', '레시피 자랑'], ['/club/board/', '자유 게시판'], ['/club/events/', '시식회·번개'], ['/club/levels/', '등급 안내']];
 export const cmTabs = (cur) => `<nav class="sub-tabs" aria-label="후루룩클럽 메뉴">${CM_TABS.map(([h, l]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 const NOJS = '<noscript><p class="notice">후루룩클럽은 자바스크립트를 켜야 쓸 수 있어요.</p></noscript>';
 function cmPage({ p, title, h1, lead, kind, desc, noindex = false, banner = false, tab }) {
@@ -230,13 +230,13 @@ ${NOJS}
 }
 export const clubPages = () => [
   ['club', cmPage({ p: '/club/', title: '후루룩클럽 - 라면 커뮤니티', h1: '후루룩클럽', kind: 'hub', banner: true, desc: '라면 좋아하는 사람들의 커뮤니티. 조합·레시피, 시식 후기, 취향 투표, 시식회와 번개.' })],
-  ['club/board', cmPage({ p: '/club/board/', title: '후루룩클럽 게시판', h1: '게시판', lead: '라면 이야기, 나만의 조합, 시식 후기, 신상 제보, 질문과 투표.', kind: 'board', desc: '라면 토크, 조합·레시피, 시식 후기, 신상 제보, 질문, 투표 게시판.' })],
+  ['club/board', cmPage({ p: '/club/board/', title: '후루룩클럽 자유 게시판', h1: '자유 게시판', lead: '라면 이야기, 나만의 조합, 시식 후기, 신상 제보, 질문과 투표.', kind: 'board', desc: '라면 토크, 조합·레시피, 시식 후기, 신상 제보, 질문, 투표 게시판.' })],
   ['club/post', cmPage({ p: '/club/post/', title: '게시글', h1: '게시글', kind: 'post', desc: '후루룩클럽 게시글', tab: '/club/board/' })],
   ['club/write', cmPage({ p: '/club/write/', title: '글쓰기', h1: '글쓰기', kind: 'write', desc: '후루룩클럽 글쓰기', noindex: true, tab: '/club/board/' })],
-  ['club/feed', cmPage({ p: '/club/feed/', title: '한 그릇 피드', h1: '한 그릇 피드', lead: '회원들이 방금 남긴 한 그릇 기록이에요.', kind: 'feed', desc: '회원들이 남긴 라면 한 그릇 기록을 시간순으로 봐요.' })],
+  ['club/feed', cmPage({ p: '/club/feed/', title: '면면 리뷰 - 회원들이 먹어 보고 남긴 라면 후기', h1: '면면 리뷰', lead: '회원들이 직접 먹어 보고 남긴 한 그릇 기록이에요. 최신순으로 보여 드려요.', kind: 'feed', desc: '면면 회원들이 직접 먹어 보고 남긴 라면 리뷰와 별점, 한 줄 평을 시간순으로 봐요.' })],
   ['club/events', cmPage({ p: '/club/events/', title: '시식회·번개', h1: '시식회·번개', lead: '같이 끓여 먹고, 신상을 나눠 맛보는 모임이에요. 처음 만나는 사람과는 사람 많은 곳에서 만나요.', kind: 'events', desc: '라면 시식회와 라면 번개 모임 일정.' })],
   ['club/event', cmPage({ p: '/club/event/', title: '모임 일정', h1: '모임 일정', kind: 'event', desc: '시식회·번개 일정', tab: '/club/events/' })],
-  ['club/people', cmPage({ p: '/club/people/', title: '사람 랭킹', h1: '사람 랭킹', lead: '이달의 활동왕과 기록왕. 순위는 활동 점수로만 정해요.', kind: 'people', desc: '후루룩클럽 이달의 활동왕, 기록왕, 인기쟁이.' })],
+  ['club/people', cmPage({ p: '/club/people/', title: '회원 랭킹', h1: '회원 랭킹', lead: '이달의 활동왕과 기록왕. 순위는 활동 점수로만 정해요.', kind: 'people', desc: '후루룩클럽 이달의 활동왕, 기록왕, 인기쟁이.' })],
   ['club/u', cmPage({ p: '/club/u/', title: '회원 도감', h1: '회원 도감', kind: 'profile', desc: '회원의 라면 도감', noindex: true, tab: '' })],
 ];
 

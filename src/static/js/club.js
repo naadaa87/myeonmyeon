@@ -1,4 +1,4 @@
-/* 후루룩클럽: 클럽 홈, 게시판, 글, 글쓰기, 한 그릇 피드, 시식회·번개, 사람 랭킹, 회원 도감 */
+/* 후루룩클럽: 클럽 홈, 회원 랭킹, 면면 리뷰, 자유 게시판, 글, 글쓰기, 시식회·번개, 회원 도감 */
 (function () {
   'use strict';
   var MM = window.MM;
@@ -123,11 +123,11 @@
         '<div class="row-btns" style="margin:0"><a class="btn btn-main" href="/club/write/">' + ico('i-pen') + '글쓰기</a><a class="btn btn-line" href="/recipes/write/">' + ico('i-plus') + '레시피 자랑하기</a><a class="btn btn-line" href="/club/write/?t=event">' + ico('i-cal') + '시식회·번개 열기</a><a class="btn btn-line" href="/record/">' + ico('i-plus') + '한 그릇 기록</a></div>' +
         '<div class="cm-grid">' +
         '<section class="card"><h2>' + ico('i-vote') + '지금 투표 중</h2><div data-hub-poll>' + (j.poll ? '<p><a href="/club/post/?id=' + j.poll.id + '"><b>' + esc(j.poll.title) + '</b></a></p>' : '<p class="muted">진행 중인 투표가 없어요.</p>') + '</div></section>' +
-        '<section class="card"><h2>' + ico('i-trophy') + '이달의 활동왕</h2>' + ((j.top || []).length ? '<ol class="rank-list">' + j.top.map(function (x, i) { return '<li><span class="rank-n">' + (i + 1) + '</span>' + MM.who(x) + '<span class="rank-s">' + x.s + '점</span></li>'; }).join('') + '</ol>' : '<p class="muted">이달의 첫 활동왕이 되어 보세요.</p>') + '<p style="margin-top:8px"><a class="more-link" href="/club/people/">사람 랭킹' + ico('i-chev') + '</a></p></section>' +
+        '<section class="card"><h2>' + ico('i-trophy') + '이달의 활동왕</h2>' + ((j.top || []).length ? '<ol class="rank-list">' + j.top.map(function (x, i) { return '<li><span class="rank-n">' + (i + 1) + '</span>' + MM.who(x) + '<span class="rank-s">' + x.s + '점</span></li>'; }).join('') + '</ol>' : '<p class="muted">이달의 첫 활동왕이 되어 보세요.</p>') + '<p style="margin-top:8px"><a class="more-link" href="/club/people/">회원 랭킹' + ico('i-chev') + '</a></p></section>' +
         '</div>' +
-        '<section><div class="sec-head"><h2><span>게시판 새 글</span></h2><a class="more-link" href="/club/board/">모두 보기' + ico('i-chev') + '</a></div><div class="card" style="padding:4px 14px">' + (j.posts.length ? j.posts.map(postRow).join('') : '<p class="muted" style="padding:12px 0">아직 글이 없어요.</p>') + '</div></section>' +
+        '<section><div class="sec-head"><h2><span>자유 게시판 새 글</span></h2><a class="more-link" href="/club/board/">모두 보기' + ico('i-chev') + '</a></div><div class="card" style="padding:4px 14px">' + (j.posts.length ? j.posts.map(postRow).join('') : '<p class="muted" style="padding:12px 0">아직 글이 없어요.</p>') + '</div></section>' +
         '<section><div class="sec-head"><h2><span>새 레시피 자랑</span></h2><a class="more-link" href="/recipes/">모두 보기' + ico('i-chev') + '</a></div>' + ((j.recipes || []).length ? '<div class="rcp-grid rcp-grid-sm">' + j.recipes.map(MM.recipeCard).join('') + '</div>' : '<div class="card rcp-empty"><p>아직 올라온 레시피가 없어요. 내가 끓인 라면을 사진으로 자랑해 주세요.</p><a class="btn btn-main btn-sm" href="/recipes/write/">' + ico('i-pen') + '레시피 자랑하기</a></div>') + '</section>' +
-        '<section><div class="sec-head"><h2><span>방금 남긴 한 그릇</span></h2><a class="more-link" href="/club/feed/">모두 보기' + ico('i-chev') + '</a></div><div class="feed-list">' + ((f.bowls || []).slice(0, 6).map(feedItem).join('') || '<p class="muted">아직 기록이 없어요.</p>') + '</div></section>' +
+        '<section><div class="sec-head"><h2><span>면면 리뷰</span></h2><a class="more-link" href="/club/feed/">모두 보기' + ico('i-chev') + '</a></div><div class="feed-list">' + ((f.bowls || []).slice(0, 6).map(feedItem).join('') || '<p class="muted">아직 기록이 없어요.</p>') + '</div></section>' +
         '<section><div class="sec-head"><h2><span>다가오는 시식회·번개</span></h2><a class="more-link" href="/club/events/">모두 보기' + ico('i-chev') + '</a></div>' + (j.events.length ? '<div class="ecards">' + j.events.map(eventCard).join('') + '</div>' : '<div class="card"><p class="muted">잡힌 모임이 아직 없어요. 같이 신상을 맛볼 사람을 모아 보세요.</p></div>') + '</section>'
       );
       var pb = $('[data-hub-poll]', root);
@@ -276,7 +276,7 @@
     });
   }
 
-  // ---------- 한 그릇 피드 ----------
+  // ---------- 면면 리뷰(한 그릇 기록 피드) ----------
   function feed() {
     var state = { page: 1, memo: params.get('memo') === '1' };
     render('<div class="chips" role="radiogroup">' + [['0', '모든 기록'], ['1', '메모가 있는 기록']].map(function (k) { return '<button type="button" class="chip" role="radio" aria-checked="' + ((state.memo ? '1' : '0') === k[0]) + '" data-m="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div><div class="feed-list" data-list></div><p style="text-align:center"><button type="button" class="btn btn-line" data-more hidden>더 보기</button></p>');
@@ -353,7 +353,7 @@
     load();
   }
 
-  // ---------- 사람 랭킹 ----------
+  // ---------- 회원 랭킹 ----------
   function people() {
     api('rank/people').then(function (j) {
       if (!j.ok) { notFound(j.message); return; }

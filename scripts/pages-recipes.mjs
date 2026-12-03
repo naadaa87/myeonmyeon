@@ -12,7 +12,7 @@ ${crumbs([...base, ['/recipes/', '레시피 자랑']])}
 ${cmTabs('/recipes/')}
 <section class="rcp-hero">
 <div class="rcp-hero-text">
-<p class="kicker">후루룩클럽 게시판</p>
+<p class="kicker">후루룩클럽</p>
 <h1>라면 레시피 자랑</h1>
 <p>내가 끓인 라면을 사진으로 보여 주고, 넣은 재료와 순서를 나눠요. 마음에 드는 레시피는 저장해 두고, 따라 해 봤다면 후기로 알려 주세요.</p>
 <div class="row-btns"><a class="btn btn-main btn-lg" href="/recipes/write/">${icon('i-pen')}내 레시피 자랑하기</a><a class="btn btn-line btn-lg" href="/recipes/?saved=1">${icon('i-bookmark')}저장한 레시피</a></div>
