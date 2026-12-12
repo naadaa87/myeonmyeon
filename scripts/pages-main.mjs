@@ -8,6 +8,7 @@ import { STYLES, FORMS, STATUS, HOTS, GROUPS, AXES, RANK_RULE, TASTES, NOODLE_TY
 import { storyHomeCards } from './pages-story.mjs';
 import { MAKER_PAGES, TYPE_PAGES } from './pages-lists.mjs';
 import { COOK, guideCards, guideLinks } from './pages-guide.mjs';
+import { magHomeCards, POSTS as MAG_POSTS } from './pages-magazine.mjs';
 import { recipesForRamen, recipeCards, RECIPES, itemCard, SHOP_PANTRY, SHOP_GEAR } from './pages-cook.mjs';
 const makerHref = (m) => (MAKER_PAGES.includes(m) ? `/ramen/maker/${m}/` : `/ramen/?m=${m}`);
 
@@ -135,6 +136,10 @@ ${secHead('라면 매니아 코너', '', 'h-mania')}
   ].map(([h, ic, t, d]) => `<a class="mania-tile" href="${h}"><span class="mania-ico">${icon(ic)}</span><b>${t}</b><span>${d}</span></a>`).join('')}</div>
 </section>
 
+${MAG_POSTS.length ? `<section class="sec" aria-labelledby="h-mag">
+${secHead('오늘의 라면 읽을거리', moreLink('/magazine/', '매거진 모두 보기'), 'h-mag')}
+<div class="sgrid sgrid-home">${magHomeCards(3)}</div>
+</section>` : ''}
 <section class="sec" aria-labelledby="h-guide">
 ${secHead('라면 상식', moreLink('/guide/', '질문 모두 보기'), 'h-guide')}
 <div class="sgrid sgrid-home">${guideCards(3)}</div>

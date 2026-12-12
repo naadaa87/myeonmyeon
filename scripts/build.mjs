@@ -11,6 +11,7 @@ import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES } from './pages-lists.mjs
 import { partnerPage } from './pages-partner.mjs';
 import { cookHubPage, cookPage, pantryPage, gearPage, RECIPES, CATS, KITCHEN_ITEMS, COOK_URLS, cookPlain } from './pages-cook.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
+import { magHubPage, magCatPages, magAllPage, magPostPage, POSTS, MAG_URLS, magPlain, magIso, magCatLabel } from './pages-magazine.mjs';
 import { worldHubPage, worldCountryPage, WORLD_PAGES, worldTimelinePage, worldBrandsPage, worldBestPage } from './pages-world.mjs';
 import { labHubPage, labPages, clubPages, levelsPage, clubRulesPage, mePage, aboutPage, termsPage, privacyPage, contactPage, adminPage, notFoundPage, offlinePage } from './pages-more.mjs';
 import * as CD from '../server/catalog-data.js';
@@ -51,6 +52,10 @@ page('cook', cookHubPage());
 page('cook/pantry', pantryPage());
 page('cook/gear', gearPage());
 for (const r of RECIPES) page(`cook/${r.s}`, cookPage(r));
+page('magazine', magHubPage());
+if (POSTS.length) page('magazine/all', magAllPage());
+for (const [dir, html] of magCatPages()) page(dir, html);
+for (const p of POSTS) page(`magazine/${p.s}`, magPostPage(p));
 page('story', storyHubPage());
 for (const s of STORIES) page(`story/${s.s}`, storyPage(s));
 page('story/timeline', timelinePage());
@@ -175,6 +180,7 @@ const urls = [
   ['/', '1.0'], ['/ramen/', '0.9'], ...LIST_URLS().map((u) => [u, '0.8']), ['/rank/', '0.9'], ['/rank/rules/', '0.5'], ['/new/', '0.7'], ['/shop/', '0.6'],
   ['/world/', '0.8'], ['/world/best/', '0.7'], ['/world/timeline/', '0.7'], ['/world/brands/', '0.6'], ...WORLD_PAGES.map((c) => [`/world/${c.code}/`, '0.7']),
   ...GUIDE_URLS().map((u) => [u, '0.8']),
+  ...MAG_URLS().map((u) => [u, u === '/magazine/' ? '0.8' : u.startsWith('/magazine/cat/') || u === '/magazine/all/' ? '0.5' : '0.7']),
   ...COOK_URLS().map((u) => [u, u === '/cook/' ? '0.8' : '0.7']),
   ['/story/', '0.8'], ['/story/timeline/', '0.7'], ['/story/words/', '0.7'], ...STORIES.map((s) => [`/story/${s.s}/`, '0.7']),
   ['/lab/', '0.6'], ['/lab/map/', '0.6'], ['/lab/compare/', '0.6'], ['/lab/worldcup/', '0.6'], ['/lab/timer/', '0.6'], ['/lab/water/', '0.5'], ['/lab/heat/', '0.6'], ['/lab/pick/', '0.5'], ['/lab/quiz/', '0.5'], ['/lab/match/', '0.6'], ['/lab/quest/', '0.6'], ['/lab/chosung/', '0.5'],
@@ -232,6 +238,7 @@ write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <atom:link href="${abs('/rss.xml')}" rel="self" type="application/rss+xml"/>
 <description>${xesc(`${SITE_NAME} 라면 도감과 신상 라면 소식`)}</description>
 <language>ko</language>
+${POSTS.slice(0, 60).map((p) => `<item><title>${xesc(p.title)}</title><link>${abs(`/magazine/${p.s}/`)}</link><guid>${abs(`/magazine/${p.s}/`)}</guid><pubDate>${new Date(magIso(p)).toUTCString()}</pubDate><category>${xesc(magCatLabel(p.cat))}</category><description>${xesc(p.short)}</description></item>`).join('\n')}
 ${NEWS.map((n) => `<item><title>${xesc(n.title)}</title><link>${abs(n.ramen[0] && BY[n.ramen[0]] ? `/ramen/${n.ramen[0]}/` : '/new/')}</link><guid isPermaLink="false">news-${xesc(n.date)}-${xesc(n.title.slice(0, 20))}</guid><pubDate>${rssDate(n.date)}</pubDate><description>${xesc(n.body)}</description></item>`).join('\n')}
 ${GUIDES.map((g) => `<item><title>${xesc(g.h1 || g.title)}</title><link>${abs(`/guide/${g.s}/`)}</link><guid>${abs(`/guide/${g.s}/`)}</guid><pubDate>${rssDate(modOf[`/guide/${g.s}/`] || today)}</pubDate><description>${xesc(g.answer)}</description></item>`).join('\n')}
 ${RECIPES.map((r) => `<item><title>${xesc(`${r.t} 레시피`)}</title><link>${abs(`/cook/${r.s}/`)}</link><guid>${abs(`/cook/${r.s}/`)}</guid><pubDate>${rssDate(modOf[`/cook/${r.s}/`] || today)}</pubDate><description>${xesc(cookPlain(r.ans))}</description></item>`).join('\n')}
@@ -261,6 +268,11 @@ write('llms.txt', `# ${SITE_NAME}
 ## 라면 상식 (질문과 짧은 답)
 
 ${GUIDES.map((g) => `- [${g.h1 || g.title}](${abs(`/guide/${g.s}/`)}): ${g.answer}`).join('\n')}
+
+## 면면 매거진 (매일 올라오는 라면 글)
+
+- [면면 매거진](${abs('/magazine/')}): 라면 비교, 신상·한정판 소식, 한 봉지 깊이 읽기, 꿀조합, 세계 라면. [전체 글 목록](${abs('/magazine/all/')})
+${POSTS.slice(0, 40).map((p) => `- [${p.h1 || p.title}](${abs(`/magazine/${p.s}/`)}) (${p.date}): ${magPlain(p.answer)}`).join('\n')}
 
 ## 라면 레시피
 
@@ -304,7 +316,21 @@ ${g.steps ? g.steps.map((x, k) => `${k + 1}. ${x.t}: ${md(x.d)}`).join('\n') + '
 
 ${g.faq ? `### 자주 묻는 질문\n\n${g.faq.map(([q, a]) => `- ${q} ${a}`).join('\n')}\n\n` : ''}참고한 자료: ${g.sources.map((x) => `${x.t} (${x.u})`).join('; ')}
 `).join('\n')}
-## 라면 레시피 (${RECIPES.length}가지)
+${POSTS.length ? `## 면면 매거진 글 (${POSTS.length}편)
+
+${POSTS.map((p) => `### ${p.h1 || p.title}
+
+주소: ${abs(`/magazine/${p.s}/`)} · ${p.date} 발행 · ${magCatLabel(p.cat)}
+
+한눈에 보면: ${magPlain(p.answer)}
+
+${p.sections.map((x) => `#### ${x.h}
+
+${[...(x.p || []), ...(x.list || []).map((t) => '- ' + t), x.tip ? '팁: ' + x.tip : ''].filter(Boolean).map(md).join('\n\n')}`).join('\n\n')}
+
+${p.faq && p.faq.length ? `#### 자주 묻는 질문\n\n${p.faq.map(([q, a]) => `- ${q} ${md(a)}`).join('\n')}\n\n` : ''}참고한 자료: ${p.sources.map((x) => `${x.t} (${x.u})`).join('; ')}
+`).join('\n')}
+` : ''}## 라면 레시피 (${RECIPES.length}가지)
 
 ${RECIPES.map((r) => `### ${r.t}
 
