@@ -18,7 +18,8 @@ const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith(
 // 발행 시각이 지나지 않은 글은 빌드에 넣지 않아요(미리 써 둔 글이 먼저 공개되지 않게)
 const nowKst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const ALL = files.map((f) => ({ ...JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), file: f }));
-export const POSTS = ALL.filter((p) => `${p.date} ${p.time || '00:00'}` <= nowKst)
+// MAG_PREVIEW=1 npm run build 로 빌드하면 발행 시각 전의 글도 미리 볼 수 있어요(배포에는 쓰지 않아요)
+export const POSTS = ALL.filter((p) => process.env.MAG_PREVIEW === '1' || `${p.date} ${p.time || '00:00'}` <= nowKst)
   .sort((a, b) => `${b.date} ${b.time || ''}`.localeCompare(`${a.date} ${a.time || ''}`));
 const PBY = Object.fromEntries(ALL.map((p) => [p.s, p]));
 const GS = new Set(GUIDES.map((g) => g.s)), SS = new Set(STORIES.map((s) => s.s)), RS = new Set(RECIPES.map((r) => r.s));

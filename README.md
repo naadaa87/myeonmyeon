@@ -153,6 +153,16 @@
 
 ---
 
+### 면면 매거진 (매일 글 한 편)
+
+- 주소: `/magazine/`(첫 화면), `/magazine/글주소/`, `/magazine/cat/분류/`, `/magazine/all/`(달별 전체 목록)
+- 원고: `content/magazine/YYYY-MM-DD-글주소.json` 파일 하나가 글 하나예요. 쓰는 규칙, 칸 설명, 분류 10가지, 주제 목록은 `content/magazine-plan.json`에 있어요.
+- 발행 시각: 글의 `date`·`time`(한국 시간)이 지나야 빌드에 들어가요. 미리 보려면 `MAG_PREVIEW=1 npm run build`.
+- 매일 오후 7~8시 사이 무작위 시각에 Claude 예약 작업이 주제를 고르고, 자료를 확인해 글을 쓰고, 빌드·점검한 뒤 올려요.
+- 도구: `node scripts/mag-status.mjs`(최근 글과 다음 분류·남은 주제), `node scripts/seo-check.mjs`(빌드 뒤 제목·설명 겹침, H1, 구조화 데이터 점검)
+- 검색 노출: 글마다 BlogPosting·FAQPage·BreadcrumbList 구조화 데이터, 사이트맵, RSS(최근 60편), llms.txt(최근 40편 요약)·llms-full.txt(전체 본문)에 자동으로 들어가고, `scripts/lastmod.json`이 바뀌어 IndexNow 알림도 자동으로 나가요.
+- 원고 점검: 라면·글 링크가 살아 있는지, 자료가 둘 이상인지, 제목·설명이 겹치지 않는지 빌드 때 확인하고 문제가 있으면 빌드를 멈춰요.
+
 ## 4. 랭킹은 이렇게 계산해요
 
 - 한 사람이 라면 하나에 남긴 기록 하나만 세요. 다시 먹고 고치면 새 기록으로 바뀌어요.
