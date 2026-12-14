@@ -68,7 +68,7 @@ const dateText = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); r
 const dot = (d) => d.replace(/-/g, '.');
 export const magPlain = (t) => String(t || '').replace(/\[\[[a-z]+:[^|\]]+\|([^\]]+)\]\]/g, '$1');
 const readMin = (p) => Math.max(2, Math.round(magPlain(textOf(p)).length / 500));
-const iso = (p) => `${p.date}T${p.time || '19:00'}:00+09:00`;
+const iso = (p) => `${p.date}T${p.time || '16:00'}:00+09:00`;
 const HREF = { ramen: (s) => `/ramen/${s}/`, guide: (s) => `/guide/${s}/`, story: (s) => `/story/${s}/`, cook: (s) => `/cook/${s}/`, mag: (s) => `/magazine/${s}/`, page: (s) => s };
 function rich(t) {
   return esc(t).replace(/\[\[(ramen|guide|story|cook|mag|page):([^|\]]+)\|([^\]]+)\]\]/g, (_, kind, slug, label) => `<a class="${kind === 'ramen' ? 'ilink-ramen' : 'ilink-story'}" href="${HREF[kind](slug)}">${label}</a>`);
