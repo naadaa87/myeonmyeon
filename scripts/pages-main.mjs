@@ -6,7 +6,7 @@ import {
 } from './lib.mjs';
 import { STYLES, FORMS, STATUS, HOTS, GROUPS, AXES, RANK_RULE, TASTES, NOODLE_TYPES } from '../server/catalog-data.js';
 import { storyHomeCards } from './pages-story.mjs';
-import { MAKER_PAGES, TYPE_PAGES } from './pages-lists.mjs';
+import { MAKER_PAGES, TYPE_PAGES, TASTE_PAGES, STYLE_PAGES, NOODLE_PAGES, tasteHref } from './pages-lists.mjs';
 import { COOK, guideCards, guideLinks } from './pages-guide.mjs';
 import { magHomeCards, POSTS as MAG_POSTS } from './pages-magazine.mjs';
 import { recipesForRamen, recipeCards, RECIPES, itemCard, SHOP_PANTRY, SHOP_GEAR } from './pages-cook.mjs';
@@ -162,8 +162,8 @@ ${promisesHTML()}
 </section>
 </div>`;
   const jsonld = [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: abs('/'), potentialAction: { '@type': 'SearchAction', target: abs('/ramen/?q={q}'), 'query-input': 'required name=q' } },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: abs('/'), logo: abs('/assets/img/icon-512.png') },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['면면 라면 도감', 'Myeonmyeon'], url: abs('/'), inLanguage: 'ko', description: `한국과 세계 라면 ${RAMEN.length}가지를 모은 라면 도감이자 라면 정보 사이트`, potentialAction: { '@type': 'SearchAction', target: abs('/ramen/?q={q}'), 'query-input': 'required name=q' } },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, alternateName: 'Myeonmyeon', url: abs('/'), logo: abs('/assets/img/icon-512.png'), description: '라면 도감과 라면 상식, 회원 기록으로 매긴 라면 순위를 싣는 라면 정보 사이트', knowsAbout: ['라면', '컵라면', '인스턴트 라면', '라면 레시피', '스코빌 지수'] },
   ];
   return layout({ title: `${SITE_NAME} - 라면 순위와 라면 도감, 한국·세계 라면 ${RAMEN.length}가지`, description: `신라면, 불닭볶음면부터 편의점 라면, 해외 라면까지 ${RAMEN.length}가지를 모은 라면 도감. 먹어 본 사람들의 기록으로 매긴 라면 순위, 매운 라면 스코빌 순위, 라면 레시피를 한곳에서 봐요.`, path: '/', body, scripts: ['home.js'], jsonld, bodyClass: 'page-home' });
 }
@@ -207,7 +207,7 @@ export function dogamPage() {
 <div class="wrap" data-dogam>
 <nav class="sub-tabs" aria-label="도감 둘러보기"><a href="/ramen/" aria-current="page">라면 도감</a><a href="/world/">세계 라면 지도</a><a href="/new/">신상 레이더</a></nav>
 ${groupTiles()}
-<nav class="pill-links" aria-label="라면 모아 보기"><span class="pill-links-h">모아 보기</span>${Object.entries(TYPE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/type/${k}/">${esc(t.h)}</a>`).join('')}<a class="pill" href="/ramen/spicy/">매운 라면</a><a class="pill" href="/ramen/cvs/">편의점 라면</a>${MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => `<a class="pill" href="/ramen/maker/${m}/">${esc(MAKERS[m].replace(/\(.*\)$/, ''))}</a>`).join('')}</nav>
+<nav class="pill-links" aria-label="라면 모아 보기"><span class="pill-links-h">모아 보기</span>${Object.entries(TYPE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/type/${k}/">${esc(t.h)}</a>`).join('')}<a class="pill" href="/ramen/spicy/">매운 라면</a><a class="pill" href="/ramen/mild/">안 매운 라면</a><a class="pill" href="/ramen/cvs/">편의점 라면</a>${Object.entries(STYLE_PAGES).map(([c, t]) => `<a class="pill" href="/ramen/style/${c}/">${esc(t.h)}</a>`).join('')}${Object.entries(TASTE_PAGES).map(([id, t]) => `<a class="pill" href="/ramen/taste/${id}/">${esc(t.h)}</a>`).join('')}${Object.entries(NOODLE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/noodle/${k}/">${esc(t.h)}</a>`).join('')}${MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => `<a class="pill" href="/ramen/maker/${m}/">${esc(MAKERS[m].replace(/\(.*\)$/, ''))}</a>`).join('')}</nav>
 <form class="filter-bar dfilter" data-filter role="search" onsubmit="return false">
 <label class="search-box">${icon('i-search')}<input type="search" name="q" placeholder="라면 이름, 회사, 나라, 초성 (예: ㅈㅍㄱㅌ)" aria-label="라면 찾기" autocomplete="off"></label>
 <div class="dfilter-top">
@@ -326,7 +326,7 @@ ${crumbs(items)}
 <div class="rhead-text">
 <p class="rhead-maker">${r.co !== 'kr' ? `<a class="rcard-co" href="/world/${r.co}/">${esc(r.coName)}</a>` : ''}<a href="${makerHref(r.m)}">${esc(r.maker)}</a>${r.f ? ` · ${formText(r)}` : ''} · ${styleText(r)}</p>
 <h1>${esc(r.n)}</h1>
-<p class="rcard-tags">${hotChip(r)}${r.t.map((t) => `<span class="pill pill-sm">${esc(t)}</span>`).join('')}</p>
+<p class="rcard-tags">${r.hot != null ? `<a class="chip-link" href="${r.hot === 0 ? '/ramen/mild/' : '/ramen/spicy/'}" aria-label="${r.hot === 0 ? '안 매운 라면 모아 보기' : '매운 라면 모아 보기'}">${hotChip(r)}</a>` : ''}${r.t.map((t) => (tasteHref(t) ? `<a class="pill pill-sm" href="${tasteHref(t)}">${esc(t)}</a>` : `<span class="pill pill-sm">${esc(t)}</span>`)).join('')}${NOODLE_PAGES[r.noodle] ? `<a class="pill pill-sm" href="/ramen/noodle/${r.noodle}/">${esc(NOODLE_PAGES[r.noodle].h.replace(' 라면', ''))}</a>` : ''}</p>
 <p class="rhead-desc">${esc(r.d)}</p>
 <div class="rhead-score" data-score><p class="muted">기록을 불러오는 중이에요</p></div>
 <div class="rhead-actions">
@@ -336,6 +336,7 @@ ${crumbs(items)}
 <button type="button" class="icon-btn icon-btn-line" data-save="${r.s}" aria-pressed="false" aria-label="저장">${icon('i-bookmark')}</button>
 <button type="button" class="icon-btn icon-btn-line" data-share aria-label="공유">${icon('i-share')}</button>
 </div>
+<p class="rhead-buy">${buyLink(r.s, 'ramen-top', `쿠팡에서 ${r.n} 보기`, 'btn btn-buy')}<span class="small muted">쿠팡 파트너스 링크예요. 여기서 사면 ${SITE_NAME}이 수수료를 받아요.</span></p>
 </div>
 </article>
 

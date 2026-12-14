@@ -1746,3 +1746,14 @@ a.pill:hover { background: var(--paper-3); }
   .nav a { padding: 8px 5px; font-size: 13.5px; }
   .nav a[aria-current="page"]::after { left: 5px; right: 5px; }
 }
+
+/* 라면 페이지 위쪽 구매 버튼, 모아 보기로 가는 꼬리표 */
+.rhead-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.rhead-buy .btn-buy { min-height: 46px; padding: 0 20px; }
+.rhead-buy .small { flex: 1 1 200px; line-height: 1.45; }
+.chip-link { text-decoration: none; display: inline-flex; }
+a.pill.pill-sm { text-decoration: none; }
+a.pill.pill-sm:hover { border-color: var(--ink); }
+@media (max-width: 759px) {
+  .rhead-buy .btn-buy { width: 100%; justify-content: center; }
+}

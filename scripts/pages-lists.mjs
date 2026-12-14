@@ -4,7 +4,7 @@ import {
   RAMEN, MAKERS, COUNTRIES, SITE_NAME, abs, esc, layout, crumbs, crumbLd, secHead, moreLink, ramenGrid, icon, WAVE,
   collator, releaseKey, yearText, josa,
 } from './lib.mjs';
-import { STYLES, FORMS, GROUPS, inGroup } from '../server/catalog-data.js';
+import { STYLES, FORMS, GROUPS, TASTES, inGroup } from '../server/catalog-data.js';
 
 const RETAILERS = ['gs25', 'cu', 'seven', 'emart24', 'emart', 'homeplus', 'lottemart'];
 const BIG4 = ['nongshim', 'ottogi', 'samyang', 'paldo'];
@@ -24,6 +24,41 @@ export const TYPE_PAGES = {
 };
 // 회사 페이지를 만드는 기준: 도감에 6가지 이상
 export const MAKER_PAGES = Object.keys(MAKERS).filter((m) => count(RAMEN, (r) => r.m === m) >= 6);
+// 맛 계열 페이지(도감 필터의 '맛'과 같은 묶음). 짜장은 종류 페이지가 따로 있어서 빼요. 도감에 8가지 이상일 때만 만들어요
+const TASTE_TEXT = {
+  seafood: { h: '해물 라면', lead: '해물, 새우, 오징어, 조개, 멸치, 가쓰오, 다시마 같은 바다 재료로 국물이나 소스 맛을 낸 라면이에요.' },
+  beef: { h: '소고기 라면', lead: '소고기 육수나 소고기 맛 스프로 맛을 낸 라면이에요.' },
+  chicken: { h: '닭고기 라면', lead: '닭 육수로 국물을 내거나 닭고기 맛 소스로 비비고 볶는 라면이에요.' },
+  pork: { h: '사골·돈코츠 라면', lead: '돼지고기와 사골, 돼지 뼈를 우린 돈코츠 국물로 맛을 낸 라면이에요.' },
+  cream: { h: '크림·치즈 라면', lead: '크림, 치즈, 버터, 코코넛으로 부드럽고 고소한 맛을 낸 라면이에요.' },
+  sour: { h: '새콤한 라면', lead: '새콤한 비빔 양념, 토마토, 태국 똠얌처럼 새콤한 맛이 들어간 라면이에요.' },
+  soy: { h: '간장 라면', lead: '간장이나 달콤 짭짤한 소스로 맛을 낸 라면이에요. 유부를 올린 라면도 여기에 넣었어요.' },
+  curry: { h: '카레 라면', lead: '카레와 마살라, 강황 같은 향신료로 맛을 낸 라면이에요.' },
+  kimchi: { h: '김치 라면', lead: '김치 맛이나 부대찌개 맛을 담은 라면이에요.' },
+  nutty: { h: '참깨·고소한 라면', lead: '참깨, 들기름, 땅콩, 김으로 고소한 맛을 낸 라면이에요.' },
+  gochujang: { h: '고추장·라볶이 라면', lead: '고추장 양념이나 떡볶이 소스 맛을 낸 라면이에요. 라볶이와 쫄면이 여기에 들어요.' },
+  veg: { h: '채소·버섯 라면', lead: '채소와 버섯으로 맛을 낸 라면이에요. 비건으로 알려진 라면도 여기에 넣었어요.' },
+  miso: { h: '된장·미소 라면', lead: '된장이나 일본 미소, 쌈장으로 구수한 맛을 낸 라면이에요.' },
+  mala: { h: '마라 라면', lead: '마라 소스로 얼얼하고 매운 맛을 낸 라면이에요.' },
+};
+export const TASTE_PAGES = Object.fromEntries(Object.entries(TASTE_TEXT).filter(([id]) => count(RAMEN, (r) => r.ta.includes(id)) >= 8));
+// 맛 꼬리표(예: '새우') → 맛 계열 페이지 주소. 라면 페이지의 꼬리표를 이 페이지로 이어요
+export const tasteHref = (tag) => {
+  const t = TASTES.find((x) => x.tags.includes(tag) && TASTE_PAGES[x.id]);
+  return t ? `/ramen/taste/${t.id}/` : '';
+};
+// 조리 방식 가운데 종류 페이지(국물·비빔·짜장·볶음)에 묻혀 있는 것
+export const STYLE_PAGES = Object.fromEntries(Object.entries({
+  jjamppong: { h: '짬뽕 라면', lead: '해물과 고추기름으로 얼큰한 짬뽕 국물 맛을 낸 라면이에요.' },
+  udon: { h: '우동·칼국수 라면', lead: '굵은 면이나 넓은 면으로 우동과 칼국수 맛을 낸 라면이에요.' },
+  cold: { h: '냉면·막국수 라면', lead: '차게 먹는 냉면, 막국수, 메밀국수 계열의 라면이에요.' },
+}).filter(([c]) => count(RAMEN, (r) => r.c === c) >= 6));
+// 면 종류(기름에 튀기지 않은 면)
+export const NOODLE_PAGES = Object.fromEntries(Object.entries({
+  dry: { h: '건면 라면', kw: '건면 라면 종류', lead: '면을 기름에 튀기지 않고 말려서 만든 건면 라면이에요.' },
+  rice: { h: '쌀국수 라면', kw: '쌀국수 라면 종류', lead: '밀가루 면 대신 쌀로 만든 면을 쓴 라면이에요.' },
+  glass: { h: '당면 라면', kw: '당면 라면 종류', lead: '밀가루 면 대신 당면을 쓴 라면이에요.' },
+}).filter(([k]) => count(RAMEN, (r) => r.noodle === k) >= 6));
 const makerName = (m) => MAKERS[m] || m;
 const shortMaker = (m) => ({ samyang: '삼양' }[m] || makerName(m).replace(/\(.*\)$/, ''));
 
@@ -31,7 +66,10 @@ const shortMaker = (m) => ({ samyang: '삼양' }[m] || makerName(m).replace(/\(.
 function moreLists(cur) {
   const links = [
     ...Object.entries(TYPE_PAGES).map(([g, t]) => [`/ramen/type/${g}/`, t.h]),
-    ['/ramen/spicy/', '매운 라면'], ['/ramen/cvs/', '편의점 라면'],
+    ['/ramen/spicy/', '매운 라면'], ['/ramen/mild/', '안 매운 라면'], ['/ramen/cvs/', '편의점 라면'],
+    ...Object.entries(STYLE_PAGES).map(([c, t]) => [`/ramen/style/${c}/`, t.h]),
+    ...Object.entries(TASTE_PAGES).map(([id, t]) => [`/ramen/taste/${id}/`, t.h]),
+    ...Object.entries(NOODLE_PAGES).map(([k, t]) => [`/ramen/noodle/${k}/`, t.h]),
     ...MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => [`/ramen/maker/${m}/`, `${shortMaker(m)} 라면`]),
   ].filter(([h]) => h !== cur);
   return `<nav class="pill-links" aria-label="다른 라면 모아 보기">${links.map(([h, l]) => `<a class="pill" href="${h}">${esc(l)}</a>`).join('')}<a class="pill" href="/world/">나라별 라면</a><a class="pill" href="/guide/">라면 상식 Q&amp;A</a></nav>`;
@@ -49,7 +87,7 @@ function factLine(list, { skipMaker = false } = {}) {
   const dated = list.filter((r) => releaseKey(r)).sort(byOld);
   if (dated.length >= 2) {
     const o = dated[0], n = dated[dated.length - 1];
-    out.push(`가장 오래된 것은 ${yearText(o.y)}에 나온 ${josa(o.n, '이고', '고')}, 가장 최근 것은 ${yearText(n.y)}에 나온 ${josa(n.n, '이에요', '예요')}.`);
+    out.push(`출시 시기가 확인된 라면 가운데 가장 오래된 것은 ${yearText(o.y)}에 나온 ${josa(o.n, '이고', '고')}, 가장 최근 것은 ${yearText(n.y)}에 나온 ${josa(n.n, '이에요', '예요')}.`);
   }
   const hot2 = count(list, (r) => r.hot === 2);
   if (hot2) out.push(`편집부가 '아주 매운 편'으로 나눈 라면은 ${hot2}가지예요.`);
@@ -199,6 +237,72 @@ export function spicyPage() {
   });
 }
 
+// 조리 방식별로 묶기 (맛·면 종류·순한 라면 페이지)
+const STYLE_ORDER = ['soup', 'jjamppong', 'udon', 'bibim', 'cold', 'jjajang', 'fried', 'etc'];
+function sectionsByStyle(list) {
+  const secs = STYLE_ORDER.filter((c) => list.some((r) => r.c === c)).map((c) => ({ title: STYLES[c], list: list.filter((r) => r.c === c).sort((a, b) => known(a) - known(b) || (BIG4.includes(b.m) - BIG4.includes(a.m)) || (b.co === 'kr') - (a.co === 'kr') || byOld(a, b)) }));
+  const small = secs.filter((x) => x.list.length < 3);
+  const out = small.length >= 2 ? [...secs.filter((x) => x.list.length >= 3), { title: small.map((x) => x.title).join('·'), list: small.flatMap((x) => x.list) }] : secs;
+  out.forEach((x) => { x.title = /라면|면$/.test(x.title) ? x.title : `${x.title} 라면`; });
+  return out;
+}
+const famousLine = (list) => { const f = famous(list); return f.length ? `많이 알려진 것으로는 ${f.join(', ')} 등이 있어요.` : ''; };
+
+export function tastePage(id) {
+  const t = TASTE_PAGES[id];
+  const list = RAMEN.filter((r) => r.ta.includes(id));
+  const path = `/ramen/taste/${id}/`;
+  const names = famous(list);
+  const lead = `${esc(t.lead)} 면면 도감에는 ${num(list.length)}가지가 실려 있어요. ${esc(famousLine(list))} ${esc(factLine(list))} 맛 계열은 포장과 제조사 설명을 보고 편집부가 나눈 거예요.`;
+  return listPage({
+    path, crumbName: t.h, h1: `${t.h} 종류 ${num(list.length)}가지`, kicker: '맛으로 모아 보기', lead, list,
+    sections: sectionsByStyle(list),
+    title: `${t.h} 종류 ${num(list.length)}가지 한눈에 보기 | ${SITE_NAME}`,
+    description: `${names.join(', ')} 등 ${t.h} ${num(list.length)}가지를 국물·비빔·볶음으로 나눠 회사, 출시 연도, 맵기와 함께 모았어요.`,
+  });
+}
+
+export function stylePage(c) {
+  const t = STYLE_PAGES[c];
+  const list = RAMEN.filter((r) => r.c === c);
+  const path = `/ramen/style/${c}/`;
+  const names = famous(list);
+  const lead = `${esc(t.lead)} 면면 도감에는 ${num(list.length)}가지가 실려 있어요. ${esc(famousLine(list))} ${esc(factLine(list))}`;
+  return listPage({
+    path, crumbName: t.h, h1: `${t.h} 종류 ${num(list.length)}가지`, kicker: '라면 모아 보기', lead, list,
+    sections: sectionsByMaker(list, c === 'cold' ? 'bibim' : 'soup'),
+    title: `${t.h} 종류 ${num(list.length)}가지 한눈에 보기 | ${SITE_NAME}`,
+    description: `${names.join(', ')} 등 ${t.h} ${num(list.length)}가지를 회사·출시 연도·맵기와 함께 모았어요. 봉지라면과 컵라면을 함께 실었어요.`,
+  });
+}
+
+export function noodlePage(k) {
+  const t = NOODLE_PAGES[k];
+  const list = RAMEN.filter((r) => r.noodle === k);
+  const path = `/ramen/noodle/${k}/`;
+  const names = famous(list);
+  const lead = `${esc(t.lead)} 면면 도감에는 ${num(list.length)}가지가 실려 있어요. ${esc(famousLine(list))} ${esc(factLine(list))} 면 종류는 제조사 설명과 포장 표기로 확인한 것만 적었어요.`;
+  return listPage({
+    path, crumbName: t.h, h1: `${t.kw} ${num(list.length)}가지`, kicker: '면 종류로 모아 보기', lead, list,
+    sections: sectionsByStyle(list),
+    title: `${t.kw} ${num(list.length)}가지 한눈에 보기 | ${SITE_NAME}`,
+    description: `${names.join(', ')} 등 ${t.h} ${num(list.length)}가지를 회사, 출시 연도, 맵기와 함께 모았어요.`,
+  });
+}
+
+export function mildPage() {
+  const list = RAMEN.filter((r) => r.hot === 0);
+  const path = '/ramen/mild/';
+  const names = famous(list);
+  const lead = `편집부가 이름과 제조사 설명을 보고 '순한 편'으로 나눈 라면 ${num(list.length)}가지예요. ${esc(famousLine(list))} ${esc(factLine(list))} 맵기는 사람마다 다르게 느끼니, 매운 것을 잘 못 먹는다면 스프를 조금씩 넣어 가며 맞춰 보세요. 매운 라면은 <a href="/ramen/spicy/">매운 라면 모아 보기</a>에 있어요.`;
+  return listPage({
+    path, crumbName: '안 매운 라면', h1: `안 매운 라면 ${num(list.length)}가지`, kicker: '라면 모아 보기', lead, list,
+    sections: sectionsByStyle(list),
+    title: `안 매운 라면 종류 ${num(list.length)}가지 - 순한 맛 라면 모아 보기 | ${SITE_NAME}`,
+    description: `${names.join(', ')} 등 맵지 않은 순한 라면 ${num(list.length)}가지. 국물 라면, 짜장라면, 우동, 볶음면으로 나눠 회사와 출시 연도와 함께 모았어요.`,
+  });
+}
+
 // 빌드에서 쓰는 목록: [경로, html]
 export function listPages() {
   return [
@@ -206,11 +310,18 @@ export function listPages() {
     ...MAKER_PAGES.map((m) => [`ramen/maker/${m}`, makerPage(m)]),
     ['ramen/cvs', cvsPage()],
     ['ramen/spicy', spicyPage()],
+    ['ramen/mild', mildPage()],
+    ...Object.keys(STYLE_PAGES).map((c) => [`ramen/style/${c}`, stylePage(c)]),
+    ...Object.keys(TASTE_PAGES).map((id) => [`ramen/taste/${id}`, tastePage(id)]),
+    ...Object.keys(NOODLE_PAGES).map((k) => [`ramen/noodle/${k}`, noodlePage(k)]),
   ];
 }
 export const LIST_URLS = () => [
   ...Object.keys(TYPE_PAGES).map((g) => `/ramen/type/${g}/`),
   ...MAKER_PAGES.map((m) => `/ramen/maker/${m}/`),
-  '/ramen/cvs/', '/ramen/spicy/',
+  '/ramen/cvs/', '/ramen/spicy/', '/ramen/mild/',
+  ...Object.keys(STYLE_PAGES).map((c) => `/ramen/style/${c}/`),
+  ...Object.keys(TASTE_PAGES).map((id) => `/ramen/taste/${id}/`),
+  ...Object.keys(NOODLE_PAGES).map((k) => `/ramen/noodle/${k}/`),
 ];
 void icon;

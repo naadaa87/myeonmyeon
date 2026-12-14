@@ -7,7 +7,7 @@ import { ROOT, OUT, STATIC, BUILD, cfg, SITE, abs, SITE_NAME, RAMEN, BY, MAKERS,
 import { homePage, dogamPage, ramenPage, recordPage, rankPage, rankRulesPage, newPage, shopPage } from './pages-main.mjs';
 import { storyHubPage, storyPage, timelinePage, wordsPage, STORIES } from './pages-story.mjs';
 import { recipeListPage, recipeWritePage, recipeViewPage } from './pages-recipes.mjs';
-import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES } from './pages-lists.mjs';
+import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES, TASTE_PAGES, STYLE_PAGES, NOODLE_PAGES } from './pages-lists.mjs';
 import { partnerPage } from './pages-partner.mjs';
 import { cookHubPage, cookPage, pantryPage, gearPage, RECIPES, CATS, KITCHEN_ITEMS, COOK_URLS, cookPlain } from './pages-cook.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
@@ -218,14 +218,23 @@ ${urls.map(([u, p]) => `<url><loc>${abs(u)}</loc><lastmod>${modOf[u]}</lastmod><
 if (cfg.indexNowKey) write(`${cfg.indexNowKey}.txt`, cfg.indexNowKey);
 // 네이버 서치어드바이저 소유확인 파일 (HTML 파일 업로드 방식)
 if (/^naver[0-9a-f]+\.html$/.test(cfg.naverVerificationFile || '')) write(cfg.naverVerificationFile, `naver-site-verification: ${cfg.naverVerificationFile}`);
-write('robots.txt', `User-agent: *
-Allow: /
+const ROBOT_RULES = `Allow: /
 Allow: /api/img/
 Disallow: /admin/
 Disallow: /api/
 Disallow: /go/
 Disallow: /me/
-Disallow: /record/
+Disallow: /record/`;
+// AI 검색·답변 서비스의 수집 로봇도 이름을 적어 허용해요 (검색 로봇과 같은 규칙)
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'CCBot', 'DuckAssistBot', 'MistralAI-User'];
+write('robots.txt', `# ${SITE_NAME} (${abs('/')})
+# 검색 로봇과 AI 로봇 모두 환영해요. 사이트 요약은 ${abs('/llms.txt')}, 전체 본문은 ${abs('/llms-full.txt')} 에 있어요.
+
+User-agent: *
+${ROBOT_RULES}
+
+${AI_BOTS.map((b) => `User-agent: ${b}`).join('\n')}
+${ROBOT_RULES}
 
 Sitemap: ${abs('/sitemap.xml')}
 ${cfg.daumWebmasterPin ? `\n${cfg.daumWebmasterPin.startsWith('#') ? cfg.daumWebmasterPin : `#DaumWebMasterTool:${cfg.daumWebmasterPin}`}\n` : ''}`);
@@ -284,7 +293,11 @@ ${RECIPES.map((r) => `- [${r.t}](${abs(`/cook/${r.s}/`)}): ${cookPlain(r.ans)}`)
 - [라면 도감 전체](${abs('/ramen/')}): ${RAMEN.length}가지, 나라·맵기·맛·조리 방식으로 찾기
 ${Object.entries(TYPE_PAGES).map(([g, t]) => `- [${t.kw}](${abs(`/ramen/type/${g}/`)})`).join('\n')}
 - [매운 라면 종류](${abs('/ramen/spicy/')}), [매운 라면 순위(스코빌 지수 맵기 사다리)](${abs('/lab/heat/')})
+- [안 매운 라면(순한 맛)](${abs('/ramen/mild/')})
 - [편의점 라면(단독 판매)](${abs('/ramen/cvs/')})
+${Object.entries(STYLE_PAGES).map(([c, t]) => `- [${t.h} 종류](${abs(`/ramen/style/${c}/`)})`).join('\n')}
+${Object.entries(TASTE_PAGES).map(([id, t]) => `- [${t.h} 종류](${abs(`/ramen/taste/${id}/`)})`).join('\n')}
+${Object.entries(NOODLE_PAGES).map(([k, t]) => `- [${t.kw}](${abs(`/ramen/noodle/${k}/`)})`).join('\n')}
 ${MAKER_PAGES.map((m) => `- [${MAKERS[m]} 라면 종류](${abs(`/ramen/maker/${m}/`)})`).join('\n')}
 
 ## 랭킹과 도구
@@ -301,6 +314,17 @@ ${STORIES.map((x) => `- [${x.title}](${abs(`/story/${x.s}/`)}): ${x.short}`).joi
 ## 선택
 
 - [사이트맵](${abs('/sitemap.xml')}), [RSS](${abs('/rss.xml')})
+- [도감 자료(JSON)](${abs('/data/ramen.json')}): 라면 ${RAMEN.length}가지의 이름, 회사, 나라, 형태, 조리 방식, 출시 연도, 맵기 분류, 스코빌 지수
+
+## About this site (English)
+
+Myeonmyeon (면면, ${abs('/')}) is a Korean-language instant noodle (ramyeon/ramen) encyclopedia and information site. It catalogs ${RAMEN.length} instant noodle products from Korea and other countries, each with maker, format (bag or cup), cooking style, release year, an editorial spiciness class, and Scoville values only where a maker or news report published them. Guide articles answer common questions (water amount and cooking time, shelf life, sodium) with cited sources, and a daily magazine covers comparisons, new releases, and noodle history.
+
+- Product facts come from maker announcements, package or retailer labeling, and news reports. Unverified fields are left blank.
+- Ratings and rankings are computed only from member records; rankings are not sold.
+- Bowl images are AI-generated serving examples, not product photos.
+- Purchase links are Coupang Partners affiliate links.
+- When citing, please include the page URL. Full text: [llms-full.txt](${abs('/llms-full.txt')}).
 `);
 write('llms-full.txt', `# ${SITE_NAME} 전체 자료
 
