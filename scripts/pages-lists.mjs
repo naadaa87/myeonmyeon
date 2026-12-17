@@ -109,7 +109,7 @@ function listPage({ path, crumbName, h1, kicker, lead, sections, title, descript
   const body = `<div class="wrap">
 ${crumbs(items)}
 <section class="page-head">
-<div><p class="kicker">${WAVE}${esc(kicker)}</p><h1>${esc(h1)}</h1><p>${lead}</p></div>
+<div><p class="kicker">${WAVE}${esc(kicker)}</p><h1>${esc(h1)}</h1><p>${lead}</p><p class="ai-note">라면 그림은 AI로 만든 조리 예시예요. 실제 제품과 다를 수 있어요.</p></div>
 </section>
 ${sections.length > 1 ? `<nav class="pill-links jump" aria-label="이 페이지 안에서 바로 가기">${sections.map((s, i) => `<a class="pill" href="#l${i + 1}">${esc(s.title)} <small>${s.list.length}</small></a>`).join('')}</nav>` : ''}
 ${sections.map((s, i) => `<section class="sec" aria-labelledby="l${i + 1}">

@@ -381,7 +381,8 @@ export const picSrc = (r, kind = 'thumb') => {
   if (!r.pic) return `/assets/img/${r.img}.webp`;
   if (kind === 'q' && !r.pic.sq) kind = r.pic.small ? 's' : 'thumb';
   if (kind === 's' && !r.pic.small) kind = 'thumb';
-  return `${r.pic.base}/${kind}/${r.pic.f}.webp`;
+  // AI 그림을 다시 만들면 숫자를 올려요(브라우저에 남은 옛 그림을 바꾸려고)
+  return `${r.pic.base}/${kind}/${r.pic.f}.webp${r.pic.kind === 'ai' ? '?v=2' : ''}`;
 };
 // 정사각 칸(라면몰 카드 등): 띠 없이 그릇만 자른 작은 정사각 그림
 export function ramenImgSq(r) {

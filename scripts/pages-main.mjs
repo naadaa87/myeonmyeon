@@ -206,6 +206,7 @@ export function dogamPage() {
   const body = `${pageBanner('banner-atlas', '라면 도감', `한국 라면 ${KR}가지와 해외 ${nations.length}개 나라 라면 ${ABROAD}가지를 모았어요. 나라·맵기·맛으로 골라 보고, 초성으로도 찾을 수 있어요.`, '달걀과 대파를 올린 매운 국물 라면', '면면도감')}
 <div class="wrap" data-dogam>
 <nav class="sub-tabs" aria-label="도감 둘러보기"><a href="/ramen/" aria-current="page">라면 도감</a><a href="/world/">세계 라면 지도</a><a href="/new/">신상 레이더</a></nav>
+<p class="ai-note">라면 그림은 AI로 만든 조리 예시예요. 실제 제품과 다를 수 있어요.</p>
 ${groupTiles()}
 <nav class="pill-links" aria-label="라면 모아 보기"><span class="pill-links-h">모아 보기</span>${Object.entries(TYPE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/type/${k}/">${esc(t.h)}</a>`).join('')}<a class="pill" href="/ramen/spicy/">매운 라면</a><a class="pill" href="/ramen/mild/">안 매운 라면</a><a class="pill" href="/ramen/cvs/">편의점 라면</a>${Object.entries(STYLE_PAGES).map(([c, t]) => `<a class="pill" href="/ramen/style/${c}/">${esc(t.h)}</a>`).join('')}${Object.entries(TASTE_PAGES).map(([id, t]) => `<a class="pill" href="/ramen/taste/${id}/">${esc(t.h)}</a>`).join('')}${Object.entries(NOODLE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/noodle/${k}/">${esc(t.h)}</a>`).join('')}${MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => `<a class="pill" href="/ramen/maker/${m}/">${esc(MAKERS[m].replace(/\(.*\)$/, ''))}</a>`).join('')}</nav>
 <form class="filter-bar dfilter" data-filter role="search" onsubmit="return false">
@@ -581,6 +582,7 @@ ${secHead(s.title, '', `sh-${s.id}`)}
 <p class="kicker">${WAVE}라면몰</p>
 <h1><span class="ad-h1">[광고]</span> 먹어 보고 고른 라면, 바로 담아 가세요</h1>
 <p>진열 순서는 ${SITE_NAME} 랭킹과 편집부 분류를 따라요. 돈을 받고 앞에 놓는 자리는 없어요.</p>
+<p class="ai-note">상품 그림은 AI로 만든 조리 예시예요.</p>
 </section>
 ${SHOP.shelves.map(shelf).join('\n')}
 <section class="sec shelf" aria-labelledby="sh-pantry">

@@ -334,7 +334,7 @@
     if (kind === 'q' && !r.pi[3]) kind = r.pi[2] ? 's' : 'thumb';
     if (kind === 's' && !r.pi[2]) kind = 'thumb';
     if (kind === 'square' && !r.pi[4]) kind = 'thumb';
-    return picBase(r) + kind + '/' + (r.pi[1] || r.s) + '.webp';
+    return picBase(r) + kind + '/' + (r.pi[1] || r.s) + '.webp' + (r.pi[0] === 1 ? '?v=2' : '');
   };
   // big: true = 카드용 5:4, 'square' = 큰 정사각, 없으면 작은 정사각 칸용
   var imgOf = function (r, big) {

@@ -114,7 +114,7 @@ ${buyLink(`${kind}-${id}`, from, '쿠팡에서 보기', 'btn btn-buy btn-sm')}
 }
 
 const ramenBuy = (r, from) => `<article class="pcard pcard-row">
-<a class="pcard-img" href="/ramen/${r.s}/">${ramenImgSq(r)}${r.pic && r.pic.kind === 'ai' ? '<span class="pic-ai">AI 조리 예시</span>' : ''}</a>
+<a class="pcard-img" href="/ramen/${r.s}/">${ramenImgSq(r)}</a>
 <div class="pcard-body">
 <p class="rcard-maker">${esc(r.maker)}${r.f ? ` · ${formText(r)}` : ''}</p>
 <h3><a href="/ramen/${r.s}/">${esc(r.n)}</a></h3>

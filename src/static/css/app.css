@@ -1764,3 +1764,7 @@ a.pill.pill-sm:hover { border-color: var(--ink); }
 .ad-tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--red); color: #fff; font-size: 14px; font-weight: 800; vertical-align: 2px; }
 .ad-h1 { color: var(--red-d); }
 @media (max-width: 759px) { .ad-top p { font-size: 17px; padding: 11px 0; } }
+
+/* 그림 안내 한 줄(라면몰, 도감 목록) */
+.ai-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.wrap > .ai-note { margin: -4px 0 12px; }
