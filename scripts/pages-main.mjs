@@ -174,7 +174,7 @@ export const newsItem = (n) => `<li class="news-item"><p class="news-date">${esc
 export function productCard(r, from) {
   if (!r) return '';
   return `<article class="pcard" data-s="${r.s}">
-<a class="pcard-img" href="/ramen/${r.s}/">${ramenImgSq(r)}${statusChip(r)}${r.pic && r.pic.kind === 'ai' ? '<span class="pic-ai">AI 조리 예시</span>' : ''}</a>
+<a class="pcard-img" href="/ramen/${r.s}/">${ramenImgSq(r)}${statusChip(r)}</a>
 <div class="pcard-body">
 <p class="rcard-maker">${esc(r.maker)}${r.f ? ` · ${formText(r)}` : ''}</p>
 <h3><a href="/ramen/${r.s}/">${esc(r.n)}</a></h3>
