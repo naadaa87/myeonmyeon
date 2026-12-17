@@ -579,9 +579,8 @@ ${secHead(s.title, '', `sh-${s.id}`)}
   const body = `<div class="wrap">
 <section class="page-head shop-head">
 <p class="kicker">${WAVE}라면몰</p>
-<h1>먹어 보고 고른 라면, 바로 담아 가세요</h1>
+<h1><span class="ad-h1">[광고]</span> 먹어 보고 고른 라면, 바로 담아 가세요</h1>
 <p>진열 순서는 ${SITE_NAME} 랭킹과 편집부 분류를 따라요. 돈을 받고 앞에 놓는 자리는 없어요.</p>
-<p class="disclosure disclosure-strong">${esc(DISCLOSURE)}</p>
 </section>
 ${SHOP.shelves.map(shelf).join('\n')}
 <section class="sec shelf" aria-labelledby="sh-pantry">
@@ -600,7 +599,7 @@ ${GROUPS.map((g) => `<details class="shop-group"><summary>${img(g.img, '')}<b>${
 </section>
 <p class="note">상품 그림은 조리 방식을 보여 주는 예시예요. 실제 상품 사진과 가격, 구성은 쿠팡 상품 페이지에서 확인해 주세요. 재료와 도구 버튼은 특정 상품이 아니라 쿠팡 검색 결과로 이동해요.</p>
 </div>`;
-  return layout({ title: `라면몰 - 랭킹으로 고른 라면 | ${SITE_NAME}`, description: '면면 랭킹과 편집부 분류로 진열한 라면몰. 이달의 랭킹, 맵기 도전, 비빔면, 짜장라면, 컵라면, 라면에 넣는 재료와 라면 도구.', path: '/shop/', body, scripts: ['shop.js'] });
+  return layout({ title: `[광고] 라면몰 - 랭킹으로 고른 라면 | ${SITE_NAME}`, description: '면면 랭킹과 편집부 분류로 진열한 라면몰. 이달의 랭킹, 맵기 도전, 비빔면, 짜장라면, 컵라면, 라면에 넣는 재료와 라면 도구.', path: '/shop/', body, scripts: ['shop.js'] });
 }
 
 export { groupName };

@@ -1757,3 +1757,10 @@ a.pill.pill-sm:hover { border-color: var(--ink); }
 @media (max-width: 759px) {
   .rhead-buy .btn-buy { width: 100%; justify-content: center; }
 }
+
+/* 쿠팡 파트너스 대가성 문구: 본문 맨 위, 본문보다 큰 글씨와 강조색 */
+.ad-top { background: var(--red-soft); border-bottom: 2px solid var(--red); }
+.ad-top p { margin: 0; padding: 12px 0; font-size: 17px; line-height: 1.5; font-weight: 800; color: var(--red-d); }
+.ad-tag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--red); color: #fff; font-size: 14px; font-weight: 800; vertical-align: 2px; }
+.ad-h1 { color: var(--red-d); }
+@media (max-width: 759px) { .ad-top p { font-size: 17px; padding: 11px 0; } }

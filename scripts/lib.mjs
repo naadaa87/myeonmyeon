@@ -304,8 +304,10 @@ function reportDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description, path: p, body, scripts = [], noindex = false, jsonld = null, bodyClass = '', ogImage = '', ogSize = null, ogType = 'website', bare = false }) {
+export function layout({ title, description, path: p, body, scripts = [], noindex = false, jsonld = null, bodyClass = '', ogImage = '', ogSize = null, ogType = 'website', bare = false, ad = null }) {
   const url = abs(p);
+  // 쿠팡 파트너스 링크가 있는 페이지는 본문 맨 위에 대가성 문구를 크게 보여 줘요(파트너스 표기 가이드: 게시물 최상단, 본문보다 크게, 눈에 띄는 색, 확정 표현)
+  const hasAd = ad != null ? ad : (/data-buy|href="\/go\//.test(body) || scripts.some((x) => x === 'shop.js' || x === 'recipes.js'));
   if (!noindex) PAGEHASH[p] = crypto.createHash('sha1').update(`${title}\n${description}\n${body}`).digest('hex').slice(0, 12);
   // 구조화 데이터가 없는 공개 페이지에는 기본 WebPage 표시를 넣어요
   if (!noindex && !(jsonld && [].concat(jsonld).length)) jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, description, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: abs('/') } };
@@ -350,6 +352,7 @@ ${SPRITE}
 <div class="demo-bar" data-demo-bar hidden><b>시험 데이터가 섞여 있어요.</b> 지금 보이는 랭킹과 기록 일부는 화면을 점검하려고 넣은 가짜 기록이에요.</div>
 ${bare ? '' : header(p)}
 <main id="main">
+${hasAd ? `<div class="ad-top" role="note"><div class="wrap"><p><b class="ad-tag">광고</b>${esc(DISCLOSURE)}</p></div></div>` : ''}
 ${body}
 </main>
 ${bare ? '' : footer()}
