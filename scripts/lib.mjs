@@ -247,10 +247,10 @@ function footer() {
 <p class="foot-lead">먹어 본 사람의 기록으로 만드는 라면 도감이에요. 순위는 팔지 않아요.</p>
 </div>
 <nav class="foot-nav" aria-label="바닥 메뉴">
-<div><b>둘러보기</b><a href="/ramen/">라면 도감</a><a href="/magazine/">면면 매거진</a><a href="/world/">세계 라면 지도</a><a href="/story/">라면 이야기</a><a href="/rank/">랭킹</a><a href="/new/">신상 레이더</a><a href="/shop/">라면몰</a></div>
+<div><b>둘러보기</b><a href="/ramen/">라면 도감</a><a href="/magazine/">면면 매거진</a><a href="/world/">세계 라면 지도</a><a href="/magazine/all/">매거진 전체 글</a><a href="/story/">라면 이야기</a><a href="/story/timeline/">한국 라면 연표</a><a href="/world/brands/">세계 라면 회사</a><a href="/rank/">랭킹</a><a href="/new/">신상 레이더</a><a href="/shop/">라면몰</a></div>
 <div><b>함께하기</b><a href="/record/">한 그릇 기록</a><a href="/lab/">취향실험실</a><a href="/club/">후루룩클럽</a><a href="/recipes/">레시피 자랑</a><a href="/me/">내 도감</a></div>
-<div><b>모아 보기</b><a href="/guide/">라면 상식 Q&amp;A</a><a href="/cook/">라면 레시피</a><a href="/cook/pantry/">라면 재료 사전</a><a href="/cook/gear/">라면 도구</a><a href="/guide/how-to-cook/">라면 끓이는 법</a><a href="/ramen/type/soup/">국물 라면</a><a href="/ramen/type/bibim/">비빔면</a><a href="/ramen/type/jjajang/">짜장라면</a><a href="/ramen/type/cup/">컵라면</a><a href="/ramen/spicy/">매운 라면</a><a href="/ramen/cvs/">편의점 라면</a><a href="/ramen/maker/nongshim/">농심 라면</a><a href="/ramen/maker/ottogi/">오뚜기 라면</a><a href="/ramen/maker/samyang/">삼양 라면</a><a href="/ramen/maker/paldo/">팔도 라면</a></div>
-<div><b>${esc(SITE_NAME)}</b><a href="/about/">${esc(SITE_NAME)} 소개</a><a href="/rank/rules/">평가 기준</a><a href="/contact/">문의하기</a><a href="/partner/">제휴·협찬</a><button type="button" class="link-btn" data-report="">틀린 정보 알려 주기</button></div>
+<div><b>모아 보기</b><a href="/guide/">라면 상식 Q&amp;A</a><a href="/lab/heat/">라면 스코빌 지수 순위</a><a href="/ramen/names/">라면 이름 모음</a><a href="/ramen/series/shin/">신라면 종류</a><a href="/ramen/series/buldak/">불닭볶음면 종류</a><a href="/guide/best-selling/">라면 판매 순위</a><a href="/guide/water-for-many/">라면 여러 개 물 양</a><a href="/guide/expiry/">라면 유통기한</a><a href="/cook/">라면 레시피</a><a href="/cook/pantry/">라면 재료 사전</a><a href="/cook/gear/">라면 도구</a><a href="/guide/how-to-cook/">라면 끓이는 법</a><a href="/ramen/type/soup/">국물 라면</a><a href="/ramen/type/bibim/">비빔면</a><a href="/ramen/type/jjajang/">짜장라면</a><a href="/ramen/type/cup/">컵라면</a><a href="/ramen/spicy/">매운 라면</a><a href="/ramen/cvs/">편의점 라면</a><a href="/ramen/maker/nongshim/">농심 라면</a><a href="/ramen/maker/ottogi/">오뚜기 라면</a><a href="/ramen/maker/samyang/">삼양 라면</a><a href="/ramen/maker/paldo/">팔도 라면</a></div>
+<div><b>${esc(SITE_NAME)}</b><a href="/about/">${esc(SITE_NAME)} 소개</a><a href="/rank/rules/">평가 기준</a><a href="/contact/">문의하기</a><a href="/partner/">제휴·협찬</a><a href="/en/" lang="en">Korean ramen guide (English)</a><button type="button" class="link-btn" data-report="">틀린 정보 알려 주기</button></div>
 </nav>
 <nav class="foot-legal" aria-label="약관과 정책">
 <a href="/terms/">이용약관</a>
@@ -304,7 +304,7 @@ function reportDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description, path: p, body, scripts = [], noindex = false, jsonld = null, bodyClass = '', ogImage = '', ogSize = null, ogType = 'website', bare = false, ad = null }) {
+export function layout({ title, description, path: p, body, scripts = [], noindex = false, jsonld = null, bodyClass = '', ogImage = '', ogSize = null, ogType = 'website', bare = false, ad = null, ogAlt = '', lang = 'ko' }) {
   const url = abs(p);
   // 쿠팡 파트너스 링크가 있는 페이지는 본문 맨 위에 대가성 문구를 크게 보여 줘요(파트너스 표기 가이드: 게시물 최상단, 본문보다 크게, 눈에 띄는 색, 확정 표현)
   const hasAd = ad != null ? ad : (/data-buy|href="\/go\//.test(body) || scripts.some((x) => x === 'shop.js' || x === 'recipes.js'));
@@ -313,7 +313,7 @@ export function layout({ title, description, path: p, body, scripts = [], noinde
   if (!noindex && !(jsonld && [].concat(jsonld).length)) jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, description, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: abs('/') } };
   const lds = [].concat(jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n');
   return `<!doctype html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -322,7 +322,7 @@ export function layout({ title, description, path: p, body, scripts = [], noinde
 <link rel="canonical" href="${url}">
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
 <meta property="og:type" content="${ogType}">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ko_KR'}">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -330,7 +330,11 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="ro
 <meta property="og:image" content="${abs(ogImage || '/assets/img/og.png')}">
 <meta property="og:image:width" content="${ogSize ? ogSize[0] : 1200}">
 <meta property="og:image:height" content="${ogSize ? ogSize[1] : 630}">
+<meta property="og:image:alt" content="${esc(ogAlt || title.replace(` | ${SITE_NAME}`, ''))}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${abs(ogImage || '/assets/img/og.png')}">
 <meta name="theme-color" content="#FAF7F3">
 ${cfg.naverSiteVerification ? `<meta name="naver-site-verification" content="${esc(cfg.naverSiteVerification)}">` : ''}
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">` : ''}

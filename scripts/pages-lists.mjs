@@ -5,6 +5,8 @@ import {
   collator, releaseKey, yearText, josa,
 } from './lib.mjs';
 import { STYLES, FORMS, GROUPS, TASTES, inGroup } from '../server/catalog-data.js';
+import { seriesLinks } from './pages-series.mjs';
+import { faqLd } from './lab-text.mjs';
 
 const RETAILERS = ['gs25', 'cu', 'seven', 'emart24', 'emart', 'homeplus', 'lottemart'];
 const BIG4 = ['nongshim', 'ottogi', 'samyang', 'paldo'];
@@ -24,7 +26,7 @@ export const TYPE_PAGES = {
 };
 // 회사 페이지를 만드는 기준: 도감에 6가지 이상
 export const MAKER_PAGES = Object.keys(MAKERS).filter((m) => count(RAMEN, (r) => r.m === m) >= 6);
-// 맛 계열 페이지(도감 필터의 '맛'과 같은 묶음). 짜장은 종류 페이지가 따로 있어서 빼요. 도감에 8가지 이상일 때만 만들어요
+// 맛 계열 페이지(도감 필터의 '맛'과 같은 묶음). 짜장은 종류 페이지가 따로 있어서 빼요. 도감에 5가지 이상일 때만 만들어요
 const TASTE_TEXT = {
   seafood: { h: '해물 라면', lead: '해물, 새우, 오징어, 조개, 멸치, 가쓰오, 다시마 같은 바다 재료로 국물이나 소스 맛을 낸 라면이에요.' },
   beef: { h: '소고기 라면', lead: '소고기 육수나 소고기 맛 스프로 맛을 낸 라면이에요.' },
@@ -41,7 +43,7 @@ const TASTE_TEXT = {
   miso: { h: '된장·미소 라면', lead: '된장이나 일본 미소, 쌈장으로 구수한 맛을 낸 라면이에요.' },
   mala: { h: '마라 라면', lead: '마라 소스로 얼얼하고 매운 맛을 낸 라면이에요.' },
 };
-export const TASTE_PAGES = Object.fromEntries(Object.entries(TASTE_TEXT).filter(([id]) => count(RAMEN, (r) => r.ta.includes(id)) >= 8));
+export const TASTE_PAGES = Object.fromEntries(Object.entries(TASTE_TEXT).filter(([id]) => count(RAMEN, (r) => r.ta.includes(id)) >= 5));
 // 맛 꼬리표(예: '새우') → 맛 계열 페이지 주소. 라면 페이지의 꼬리표를 이 페이지로 이어요
 export const tasteHref = (tag) => {
   const t = TASTES.find((x) => x.tags.includes(tag) && TASTE_PAGES[x.id]);
@@ -72,7 +74,7 @@ function moreLists(cur) {
     ...Object.entries(NOODLE_PAGES).map(([k, t]) => [`/ramen/noodle/${k}/`, t.h]),
     ...MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => [`/ramen/maker/${m}/`, `${shortMaker(m)} 라면`]),
   ].filter(([h]) => h !== cur);
-  return `<nav class="pill-links" aria-label="다른 라면 모아 보기">${links.map(([h, l]) => `<a class="pill" href="${h}">${esc(l)}</a>`).join('')}<a class="pill" href="/world/">나라별 라면</a><a class="pill" href="/guide/">라면 상식 Q&amp;A</a></nav>`;
+  return `<nav class="pill-links" aria-label="다른 라면 모아 보기">${links.map(([h, l]) => `<a class="pill" href="${h}">${esc(l)}</a>`).join('')}<a class="pill" href="/ramen/names/">라면 이름 모음</a><a class="pill" href="/world/">나라별 라면</a><a class="pill" href="/guide/">라면 상식 Q&amp;A</a></nav>`;
 }
 
 // 숫자로 쓰는 소개 문장 (원고에 있는 사실만 써요)
@@ -104,7 +106,34 @@ function famous(list, n = 3) {
   return pick.slice(0, n).map((r) => r.n);
 }
 
-function listPage({ path, crumbName, h1, kicker, lead, sections, title, description, list }) {
+// 목록 페이지마다 도감 자료로 답할 수 있는 질문 (숫자와 이름은 모두 자료에서 뽑아요)
+const EXTRA_FAQ = {
+  '/ramen/type/cup/': [['컵라면을 전자레인지에 돌려도 되나요?', "용기에 '전자레인지용' 표시가 있을 때만 돌려요. 은박 뚜껑은 반드시 완전히 떼야 해요."], ['컵라면 소비기한은 얼마나 되나요?', '국내 컵라면은 봉지라면처럼 제조일로부터 6개월로 적힌 제품이 많아요. 용기에 찍힌 날짜를 확인하세요.']],
+  '/ramen/type/jjajang/': [['짜장라면은 물을 얼마나 남기나요?', '짜파게티는 물 600ml에 5분 삶은 뒤 8스푼만 남기고 버리라고 안내해요.']],
+  '/ramen/noodle/dry/': [['건면과 유탕면은 무엇이 다른가요?', '유탕면은 면을 기름에 튀겨 말리고, 건면은 튀기지 않고 바람으로 말려요. 그래서 건면이 지방과 칼로리가 낮아요. 신라면은 500kcal, 신라면 건면은 350kcal예요.']],
+  '/ramen/cvs/': [['편의점 라면 중 단독 상품은 다른 곳에서 살 수 없나요?', '그 편의점에서만 파는 상품이라 다른 편의점이나 마트에는 없어요. 온라인에서 묶음으로 파는 경우는 있어요.']],
+};
+const jo = (word, a, b) => josa(word, a, b).slice(String(word).length);
+function listFaq(path, name, list) {
+  const q = [];
+  const n = list.length;
+  const top = famous(list, 6);
+  q.push([`${josa(name, '은', '는')} 어떤 것이 있나요?`, `면면 도감에는 ${num(n)}가지가 실려 있어요. ${top.join(', ')}${n > top.length ? ' 등이 있어요' : `${jo(top[top.length - 1], '이', '가')} 전부예요`}.`]);
+  const shu = list.filter((r) => r.shu).sort((a, b) => b.shu.v - a.shu.v);
+  if (shu.length >= 2 && path !== '/ramen/mild/') q.push([`${name} 중에 가장 매운 것은 무엇인가요?`, `스코빌 지수가 알려진 것 가운데서는 ${num(shu[0].shu.v)} SHU인 ${josa(shu[0].n, '이', '가')} 가장 높고, 그다음은 ${shu.slice(1, 4).map((r) => `${r.n}(${num(r.shu.v)} SHU)`).join(', ')}예요.`]);
+  else {
+    const hot2 = list.filter((r) => r.hot === 2).sort((a, b) => known(a) - known(b));
+    if (hot2.length) q.push([`${name} 중에 매운 것은 무엇인가요?`, `편집부 분류로 아주 매운 편은 ${hot2.slice(0, 5).map((r) => r.n).join(', ')}${hot2.length > 5 ? ` 등 ${hot2.length}가지예요` : jo(hot2[hot2.length - 1].n, '이에요', '예요')}.`]);
+  }
+  const mild = list.filter((r) => r.hot === 0).sort((a, b) => known(a) - known(b) || BIG4.includes(b.m) - BIG4.includes(a.m));
+  if (mild.length && mild.length < n) q.push([`맵지 않은 ${josa(name, '은', '는')} 무엇인가요?`, `편집부 분류로 순한 편은 ${mild.slice(0, 5).map((r) => r.n).join(', ')}${mild.length > 5 ? ` 등 ${mild.length}가지예요` : jo(mild[mild.length - 1].n, '이에요', '예요')}.`]);
+  const dated = list.filter((r) => releaseKey(r) >= 202400).sort((a, b) => releaseKey(b) - releaseKey(a));
+  if (dated.length >= 3) q.push([`최근에 나온 ${josa(name, '은', '는')} 무엇인가요?`, `${dated.slice(0, 3).map((r) => `${r.n}(${yearText(r.y)})`).join(', ')} 순으로 최근에 나왔어요.`]);
+  return [...q, ...(EXTRA_FAQ[path] || [])];
+}
+
+function listPage({ path, crumbName, h1, kicker, lead, sections, title, description, list, faq = null }) {
+  faq = faq || listFaq(path, crumbName, list);
   const items = [['/', SITE_NAME], ['/ramen/', '라면 도감'], [path, crumbName]];
   const body = `<div class="wrap">
 ${crumbs(items)}
@@ -117,9 +146,15 @@ ${secHead(`${s.title} ${s.list.length}가지`, s.more || '', `l${i + 1}`)}
 ${s.lead ? `<p class="sec-lead">${s.lead}</p>` : ''}
 ${ramenGrid(s.list, { eagerFirst: i === 0 })}
 </section>`).join('\n')}
+${faq.length ? `<section class="sec faq" aria-labelledby="h-lfaq">
+${secHead(`${crumbName} 자주 묻는 질문`, '', 'h-lfaq')}
+${faq.map(([q, a]) => `<div class="faq-item"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}
+</section>` : ''}
 <section class="sec" aria-labelledby="h-more">
 ${secHead('다른 라면 모아 보기', moreLink('/ramen/', '라면 도감 전체'), 'h-more')}
 ${moreLists(path)}
+<h3 class="names-h">시리즈별 비교</h3>
+${seriesLinks()}
 <p class="note">형태와 조리 방식, 맵기 분류는 제조사 설명과 이름을 보고 편집부가 나눈 거예요. 맛과 별점은 먹어 본 사람들의 한 그릇 기록으로 라면 페이지마다 따로 모아요. 빠진 라면이나 틀린 정보는 <button type="button" class="link-btn" data-report="">제보</button>해 주세요.</p>
 </section>
 </div>`;
@@ -127,7 +162,7 @@ ${moreLists(path)}
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: h1, url: abs(path), description,
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: abs('/') },
     mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.slice(0, 100).map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/ramen/${r.s}/`), name: r.n })) },
-  }];
+  }, ...(faq.length ? [faqLd(faq)] : [])];
   return layout({ title, description, path, body, jsonld });
 }
 
@@ -225,14 +260,14 @@ export function spicyPage() {
   const list = [...hot2, ...hot1];
   const path = '/ramen/spicy/';
   const shuTop = RAMEN.filter((r) => r.shu).sort((a, b) => b.shu.v - a.shu.v).slice(0, 3);
-  const lead = `편집부가 이름과 제조사 설명을 보고 '아주 매운 편'과 '매콤'으로 나눈 라면 ${num(list.length)}가지예요. 회사가 스코빌 지수를 밝힌 라면은 그 숫자가 높은 순서로 앞에 두었어요. ${shuTop.length ? `밝혀진 숫자로는 ${shuTop.map((r) => `${esc(r.n)}(${num(r.shu.v)} SHU)`).join(', ')} 순으로 매워요.` : ''} 스코빌 지수로 줄 세운 순위는 <a href="/lab/heat/">맵기 사다리</a>에서 볼 수 있어요.`;
+  const lead = `편집부가 이름과 제조사 설명을 보고 '아주 매운 편'과 '매콤'으로 나눈 라면 ${num(list.length)}가지예요. 회사가 스코빌 지수를 밝힌 라면은 그 숫자가 높은 순서로 앞에 두었어요. ${shuTop.length ? `밝혀진 숫자로는 ${shuTop.map((r) => `${esc(r.n)}(${num(r.shu.v)} SHU)`).join(', ')} 순으로 매워요.` : ''} 스코빌 지수로 줄 세운 순위는 <a href="/lab/heat/">라면 스코빌 지수 순위</a>에서 볼 수 있어요.`;
   return listPage({
     path, crumbName: '매운 라면', h1: `매운 라면 ${num(list.length)}가지`, kicker: '라면 모아 보기', lead, list,
     sections: [
       { title: '아주 매운 편', list: hot2, more: moreLink('/lab/heat/', '스코빌 순위 보기'), lead: '매운맛이 강하다고 알려진 라면이에요. 처음 먹는다면 스프를 조금 덜 넣어 보세요.' },
       { title: '매콤한 라면', list: hot1, lead: '신라면처럼 얼큰하게 매운 정도의 라면이에요.' },
     ],
-    title: `매운 라면 종류 ${num(list.length)}가지 - 스코빌 지수 높은 라면부터 | ${SITE_NAME}`,
+    title: `매운 라면 종류 ${num(list.length)}가지 - 아주 매운 라면 모음 | ${SITE_NAME}`,
     description: `아주 매운 라면 ${hot2.length}가지와 매콤한 라면 ${hot1.length}가지. ${shuTop.map((r) => r.n).join(', ')} 등 회사가 밝힌 스코빌 지수 순으로 정리했어요.`,
   });
 }

@@ -7,7 +7,8 @@ import {
 const RAW = readJSON('content/guide.json');
 export const GUIDES = RAW.guides;
 export const COOK = RAW.cook || {};
-export const GUIDE_UPDATED = RAW.updated || '';
+export const GUIDE_UPDATED = RAW.guides.map((g) => g.updated || RAW.updated || '').sort().pop() || '';
+const BASE_UPDATED = RAW.updated || '';
 const GBY = Object.fromEntries(GUIDES.map((g) => [g.s, g]));
 
 // 원고 점검: 링크와 라면 주소가 살아 있는지, 출처가 있는지
@@ -68,7 +69,7 @@ export function guideHubPage() {
   const body = `<div class="wrap">
 ${crumbs(items)}
 <section class="page-head">
-<div><p class="kicker">${WAVE}면면 라면 상식</p><h1>라면 상식: 끓이는 법부터 소비기한, 나트륨까지</h1>
+<div><p class="kicker">${WAVE}면면 라면 상식</p><h1>라면 상식: 물 양, 유통기한, 판매 순위, 칼로리까지</h1>
 <p>라면을 끓이고 고르고 보관하면서 자주 궁금해지는 것들을 질문 하나에 글 하나로 정리했어요. 글마다 맨 위에 짧은 답을 먼저 적고, 제조사 조리법과 정부·소비자원 자료로 확인한 내용만 실었어요.</p></div>
 </section>
 <section class="sec" aria-labelledby="h-guides">
@@ -89,20 +90,22 @@ ${secHead('함께 보면 좋은 곳', '', 'h-more')}
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: `라면 상식 | ${SITE_NAME}`, url: abs(path), inLanguage: 'ko', dateModified: GUIDE_UPDATED,
     hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.h1 || g.title, url: abs(`/guide/${g.s}/`) })),
   }];
-  return layout({ title: `라면 상식 - 끓이는 법, 물 양, 소비기한, 나트륨 Q&A | ${SITE_NAME}`, description: '라면 맛있게 끓이는 법, 제품별 물 양과 시간, 짜파구리 비율, 소비기한, 나트륨과 칼로리, 컵라면 전자레인지까지. 자주 묻는 질문에 짧은 답부터 정리했어요.', path, body, jsonld });
+  return layout({ title: `라면 상식 - 물 양, 유통기한, 판매 순위, 칼로리 | ${SITE_NAME}`, description: '라면 물 양과 끓이는 시간, 유통기한 지난 라면, 판매 순위, 꿀조합, 칼로리와 나트륨, 단종 라면, 컵라면 전자레인지까지. 자주 묻는 질문에 짧은 답부터 정리했어요.', path, body, jsonld });
 }
 
 export function guidePage(g) {
   const path = `/guide/${g.s}/`;
   const items = [['/', SITE_NAME], ['/guide/', '라면 상식'], [path, g.title]];
   const ramen = (g.ramen || []).map((r) => BY[r]).filter(Boolean);
-  const table = g.table ? `<div class="table-wrap"><table class="stable"><caption>${esc(g.table.caption)}</caption><thead><tr>${g.table.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.table.rows.map((r) => `<tr>${r.map((c, j) => (j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const table = g.table ? `<div class="table-wrap"><table class="stable${g.table.rows.some((r) => r.slice(1).some((c) => c.length > 18)) && g.table.head.length <= 3 ? ' stable-wrap' : ''}"><caption>${esc(g.table.caption)}</caption><thead><tr>${g.table.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.table.rows.map((r) => `<tr>${r.map((c, j) => (j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const toc = [
     g.steps ? ['steps', '순서대로 따라 하기'] : null,
     ...(g.sections || []).map((x, k) => [`s${k + 1}`, x.h]),
     g.faq ? ['faq', '자주 묻는 질문'] : null,
   ].filter(Boolean);
-  const others = GUIDES.filter((x) => x.s !== g.s);
+  // 뒤에 오는 글부터 돌아가며 보여 줘서 모든 글이 고르게 이어지게 해요
+  const at = GUIDES.findIndex((x) => x.s === g.s);
+  const others = [...GUIDES.slice(at + 1), ...GUIDES.slice(0, at)];
   const body = `<div class="wrap">
 ${crumbs(items)}
 <article class="story guide">
@@ -110,7 +113,7 @@ ${crumbs(items)}
 <p class="kicker">${WAVE}라면 상식 · ${esc(g.cat)}</p>
 <h1>${esc(g.h1 || g.title)}</h1>
 <div class="answer-box"><p class="answer-label">짧게 답하면</p><p class="answer-text">${esc(g.answer)}</p></div>
-<p class="story-meta"><span>${esc(dateText(GUIDE_UPDATED))} 확인</span><span>참고 자료 ${g.sources.length}개</span>${g.faq ? `<span>자주 묻는 질문 ${g.faq.length}개</span>` : ''}</p>
+<p class="story-meta"><span>${esc(dateText(g.updated || BASE_UPDATED))} 확인</span><span>참고 자료 ${g.sources.length}개</span>${g.faq ? `<span>자주 묻는 질문 ${g.faq.length}개</span>` : ''}</p>
 </header>
 ${g.facts ? `<dl class="story-facts">${g.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
 ${table}
@@ -132,12 +135,13 @@ ${ramen.length ? `<section class="sec" aria-labelledby="h-gr">${secHead('이 글
 <section class="sec" aria-labelledby="h-og">
 ${secHead('다른 라면 상식', moreLink('/guide/', '모두 보기'), 'h-og')}
 <div class="sgrid">${others.slice(0, 3).map((x) => guideCard(x)).join('')}</div>
+${guideLinks(g.s)}
 </section>
 </div>`;
   const text = [g.answer, ...(g.steps || []).map((s) => s.d), ...(g.sections || []).flatMap((x) => x.p)].map(plain).join(' ');
   const jsonld = [crumbLd(items), {
     '@context': 'https://schema.org', '@type': 'Article', headline: g.h1 || g.title, description: g.short, abstract: g.answer, articleSection: g.cat, inLanguage: 'ko',
-    dateModified: GUIDE_UPDATED, image: abs(`/assets/img/${g.img}.webp`), mainEntityOfPage: abs(path), wordCount: text.length,
+    dateModified: g.updated || BASE_UPDATED, image: abs(`/assets/img/${g.img}.webp`), mainEntityOfPage: abs(path), wordCount: text.length,
     author: { '@type': 'Organization', name: SITE_NAME, url: abs('/') }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: abs('/assets/img/icon-512.png') } },
     citation: g.sources.map((x) => x.u),
     about: ramen.slice(0, 6).map((r) => ({ '@type': 'Thing', name: r.n, url: abs(`/ramen/${r.s}/`) })),

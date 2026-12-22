@@ -3,11 +3,14 @@
 // 실행: npm run build  (Cloudflare Pages 빌드 명령도 같아요)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, OUT, STATIC, BUILD, cfg, SITE, abs, SITE_NAME, RAMEN, BY, MAKERS, cho, ramenSearchText, releaseKey, today, readJSON, esc, PHOTOS, PHOTO_PROBLEMS, PAGEHASH, yearText , BOX_OK } from './lib.mjs';
+import { ROOT, OUT, STATIC, BUILD, cfg, SITE, abs, SITE_NAME, RAMEN, BY, MAKERS, cho, ramenSearchText, releaseKey, today, readJSON, esc, picSrc, PHOTOS, PHOTO_PROBLEMS, PAGEHASH, yearText , BOX_OK } from './lib.mjs';
 import { homePage, dogamPage, ramenPage, recordPage, rankPage, rankRulesPage, newPage, shopPage } from './pages-main.mjs';
 import { storyHubPage, storyPage, timelinePage, wordsPage, STORIES } from './pages-story.mjs';
 import { recipeListPage, recipeWritePage, recipeViewPage } from './pages-recipes.mjs';
 import { listPages, LIST_URLS, TYPE_PAGES, MAKER_PAGES, TASTE_PAGES, STYLE_PAGES, NOODLE_PAGES } from './pages-lists.mjs';
+import { seriesPages, SERIES, SERIES_URLS, seriesHref } from './pages-series.mjs';
+import { enPage } from './pages-en.mjs';
+import { heatAnswer } from './lab-text.mjs';
 import { partnerPage } from './pages-partner.mjs';
 import { cookHubPage, cookPage, pantryPage, gearPage, RECIPES, CATS, KITCHEN_ITEMS, COOK_URLS, cookPlain } from './pages-cook.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
@@ -46,6 +49,8 @@ page('', homePage());
 page('ramen', dogamPage());
 for (const r of RAMEN) page(`ramen/${r.s}`, ramenPage(r));
 for (const [dir, html] of listPages()) page(dir, html);
+for (const [dir, html] of seriesPages()) page(dir, html);
+page('en', enPage());
 page('guide', guideHubPage());
 for (const g of GUIDES) page(`guide/${g.s}`, guidePage(g));
 page('cook', cookHubPage());
@@ -187,13 +192,13 @@ write('manifest.webmanifest', JSON.stringify({
 
 // 검색 엔진
 const urls = [
-  ['/', '1.0'], ['/ramen/', '0.9'], ...LIST_URLS().map((u) => [u, '0.8']), ['/rank/', '0.9'], ['/rank/rules/', '0.5'], ['/new/', '0.7'], ['/shop/', '0.6'],
+  ['/', '1.0'], ['/ramen/', '0.9'], ...LIST_URLS().map((u) => [u, '0.8']), ...SERIES_URLS().map((u) => [u, '0.8']), ['/en/', '0.7'], ['/rank/', '0.9'], ['/rank/rules/', '0.5'], ['/new/', '0.7'], ['/shop/', '0.6'],
   ['/world/', '0.8'], ['/world/best/', '0.7'], ['/world/timeline/', '0.7'], ['/world/brands/', '0.6'], ...WORLD_PAGES.map((c) => [`/world/${c.code}/`, '0.7']),
   ...GUIDE_URLS().map((u) => [u, '0.8']),
   ...MAG_URLS().map((u) => [u, u === '/magazine/' ? '0.8' : u.startsWith('/magazine/cat/') || u === '/magazine/all/' ? '0.5' : '0.7']),
   ...COOK_URLS().map((u) => [u, u === '/cook/' ? '0.8' : '0.7']),
   ['/story/', '0.8'], ['/story/timeline/', '0.7'], ['/story/words/', '0.7'], ...STORIES.map((s) => [`/story/${s.s}/`, '0.7']),
-  ['/lab/', '0.6'], ['/lab/map/', '0.6'], ['/lab/compare/', '0.6'], ['/lab/worldcup/', '0.6'], ['/lab/timer/', '0.6'], ['/lab/water/', '0.5'], ['/lab/heat/', '0.6'], ['/lab/pick/', '0.5'], ['/lab/quiz/', '0.5'], ['/lab/match/', '0.6'], ['/lab/quest/', '0.6'], ['/lab/chosung/', '0.5'],
+  ['/lab/', '0.6'], ['/lab/map/', '0.6'], ['/lab/compare/', '0.6'], ['/lab/worldcup/', '0.6'], ['/lab/timer/', '0.6'], ['/lab/water/', '0.5'], ['/lab/heat/', '0.9'], ['/lab/pick/', '0.5'], ['/lab/quiz/', '0.5'], ['/lab/match/', '0.6'], ['/lab/quest/', '0.6'], ['/lab/chosung/', '0.5'],
   ['/club/', '0.6'], ['/club/people/', '0.4'], ['/club/feed/', '0.5'], ['/recipes/', '0.7'], ['/club/board/', '0.6'], ['/club/events/', '0.5'], ['/club/levels/', '0.4'], ['/club/rules/', '0.3'],
   ['/about/', '0.4'], ['/contact/', '0.3'], ['/partner/', '0.5'], ['/terms/', '0.2'], ['/privacy/', '0.2'],
   ...RAMEN.map((r) => [`/ramen/${r.s}/`, '0.8']),
@@ -219,9 +224,14 @@ for (const [u] of urls) {
   if (html.includes('%%MOD')) fs.writeFileSync(f, html.replaceAll('%%MODKO%%', koDate(modOf[u])).replaceAll('%%MOD%%', modOf[u]));
 }
 write('data/pagehash.json', JSON.stringify({ built: today, pages: Object.fromEntries(urls.map(([u]) => [u, PAGEHASH[u] || ''])) }));
+// 사이트맵에 함께 알릴 그림 (라면 페이지의 큰 그림, 상식 글 대표 그림)
+const IMG_OF = Object.fromEntries([
+  ...RAMEN.filter((r) => r.pic).map((r) => [`/ramen/${r.s}/`, [r.pic.detail ? picSrc(r, 'square') : picSrc(r)]]),
+  ...GUIDES.map((g) => [`/guide/${g.s}/`, [`/assets/img/${g.img}.webp`]]),
+]);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([u, p]) => `<url><loc>${abs(u)}</loc><lastmod>${modOf[u]}</lastmod><priority>${p}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.map(([u, p]) => `<url><loc>${abs(u)}</loc><lastmod>${modOf[u]}</lastmod><priority>${p}</priority>${(IMG_OF[u] || []).map((x) => `<image:image><image:loc>${abs(x)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `);
 // IndexNow 열쇠 파일 (빙·네이버·얀덱스 등에 바뀐 주소를 바로 알릴 때 써요)
@@ -302,13 +312,18 @@ ${RECIPES.map((r) => `- [${r.t}](${abs(`/cook/${r.s}/`)}): ${cookPlain(r.ans)}`)
 
 - [라면 도감 전체](${abs('/ramen/')}): ${RAMEN.length}가지, 나라·맵기·맛·조리 방식으로 찾기
 ${Object.entries(TYPE_PAGES).map(([g, t]) => `- [${t.kw}](${abs(`/ramen/type/${g}/`)})`).join('\n')}
-- [매운 라면 종류](${abs('/ramen/spicy/')}), [매운 라면 순위(스코빌 지수 맵기 사다리)](${abs('/lab/heat/')})
+- [라면 이름 모음](${abs('/ramen/names/')}): 회사별·나라별 라면 이름 ${RAMEN.length}가지
+- [매운 라면 종류](${abs('/ramen/spicy/')}), [라면 스코빌 지수 순위](${abs('/lab/heat/')}): ${heatAnswer()}
 - [안 매운 라면(순한 맛)](${abs('/ramen/mild/')})
 - [편의점 라면(단독 판매)](${abs('/ramen/cvs/')})
 ${Object.entries(STYLE_PAGES).map(([c, t]) => `- [${t.h} 종류](${abs(`/ramen/style/${c}/`)})`).join('\n')}
 ${Object.entries(TASTE_PAGES).map(([id, t]) => `- [${t.h} 종류](${abs(`/ramen/taste/${id}/`)})`).join('\n')}
 ${Object.entries(NOODLE_PAGES).map(([k, t]) => `- [${t.kw}](${abs(`/ramen/noodle/${k}/`)})`).join('\n')}
 ${MAKER_PAGES.map((m) => `- [${MAKERS[m]} 라면 종류](${abs(`/ramen/maker/${m}/`)})`).join('\n')}
+
+## 시리즈별 종류와 차이
+
+${SERIES.map((s) => `- [${s.n} 종류와 차이 (${s.list.length}가지)](${abs(seriesHref(s))}): ${s.lead}`).join('\n')}
 
 ## 랭킹과 도구
 
@@ -327,6 +342,8 @@ ${STORIES.map((x) => `- [${x.title}](${abs(`/story/${x.s}/`)}): ${x.short}`).joi
 - [도감 자료(JSON)](${abs('/data/ramen.json')}): 라면 ${RAMEN.length}가지의 이름, 회사, 나라, 형태, 조리 방식, 출시 연도, 맵기 분류, 스코빌 지수
 
 ## About this site (English)
+
+English guide: [Korean Ramen Guide: names, spice levels, how to cook](${abs('/en/')})
 
 Myeonmyeon (면면, ${abs('/')}) is a Korean-language instant noodle (ramyeon/ramen) encyclopedia and information site. It catalogs ${RAMEN.length} instant noodle products from Korea and other countries, each with maker, format (bag or cup), cooking style, release year, an editorial spiciness class, and Scoville values only where a maker or news report published them. Guide articles answer common questions (water amount and cooking time, shelf life, sodium) with cited sources, and a daily magazine covers comparisons, new releases, and noodle history.
 

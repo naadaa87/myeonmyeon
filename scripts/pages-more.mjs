@@ -1,6 +1,7 @@
 // 페이지: 취향실험실, 후루룩클럽, 내 도감, 소개·약관·문의, 운영 관리, 404
-import { esc, cfg, SITE_NAME, OPERATOR, RAMEN, layout, icon, WAVE, img, pageBanner, crumbs, crumbLd, secHead, moreLink, today, readJSON, COUNTRIES, hotChip } from './lib.mjs';
+import { esc, cfg, SITE_NAME, OPERATOR, RAMEN, layout, icon, WAVE, img, pageBanner, crumbs, crumbLd, secHead, moreLink, today, readJSON, COUNTRIES, hotChip, abs } from './lib.mjs';
 import { HOTS, STYLES } from '../server/catalog-data.js';
+import { labText, faqLd, heatAnswer, heatFaq } from './lab-text.mjs';
 import { promisesHTML } from './pages-main.mjs';
 import { LEVELS, RULES, BADGES, levelOf, glyph, emblemSVG, badgeSVG } from '../server/growth-data.js';
 import { POST_CATS } from '../server/util.js';
@@ -33,21 +34,24 @@ ${labTabs('')}
 
 function labPage(key, title, lead, inner, desc, script = 'lab.js') {
   const t = LAB.find((x) => x[0] === key);
+  const more = key === 'heat' ? { html: '', faq: heatFaq() } : labText(key);
+  const h1 = key === 'heat' ? '라면 스코빌 지수 순위' : title;
   const body = `<div class="wrap">
 ${crumbs([['/', SITE_NAME], ['/lab/', '취향실험실'], [`/lab/${key}/`, title]])}
 ${labTabs(key)}
 <section class="page-head page-head-pic">
-<div><p class="kicker">${WAVE}취향실험실</p><h1>${esc(title)}</h1><p>${lead}</p></div>
+<div><p class="kicker">${WAVE}취향실험실</p><h1>${esc(h1)}</h1><p>${lead}</p></div>
 ${img(t[3], t[4], 'page-head-img', true)}
 </section>
 <div class="lab" data-lab="${key}">${inner}</div>
+${more.html}
 </div>`;
   const seoTitle = {
-    heat: '매운 라면 순위 - 스코빌 지수로 본 맵기 사다리', timer: '라면 타이머 - 라면 끓이는 시간 맞추기', water: '라면 물 양 계산기 - 여러 봉지 끓일 때 물 양',
+    heat: `라면 스코빌 지수 순위 ${today.slice(0, 4)} - 매운 라면 순위표`, timer: '라면 타이머 - 라면 끓이는 시간 맞추기', water: '라면 물 양 계산기 - 여러 봉지 끓일 때 물 양',
     match: '라면 추천 - 나에게 맞는 라면 찾기', worldcup: '라면 월드컵 - 최애 라면 고르기', pick: '오늘의 라면 뽑기 - 라면 랜덤 추천', quiz: '라면 퀴즈 - 라면 상식 10문제',
-    compare: '라면 비교 - 라면 맛 나란히 보기', map: '라면 맛 지도 - 맵기와 진하기로 본 라면', quest: '라면 도전 과제 - 먹어 보며 채우는 라면 목록', chosung: '라면 초성 퀴즈 - 초성으로 라면 이름 맞히기',
+    compare: '라면 비교 - 라면 맛 나란히 보기', map: '라면 맛 지도 - 맵기와 진하기로 본 라면', quest: '라면 도전 과제 - 먹어 보며 채우는 라면 목록', chosung: '라면 초성 퀴즈 - 라면 이름 초성 문제와 답',
   }[key];
-  return layout({ title: `${seoTitle || title} | ${SITE_NAME}`, description: desc, path: `/lab/${key}/`, body, scripts: script ? [script] : [], jsonld: crumbLd([['/', SITE_NAME], ['/lab/', '취향실험실'], [`/lab/${key}/`, title]]) });
+  return layout({ title: `${seoTitle || title} | ${SITE_NAME}`, description: desc, path: `/lab/${key}/`, body, scripts: script ? [script] : [], jsonld: [crumbLd([['/', SITE_NAME], ['/lab/', '취향실험실'], [`/lab/${key}/`, title]]), ...(key === 'heat' ? heatLd() : [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: title, url: abs(`/lab/${key}/`), description: desc, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', inLanguage: 'ko', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } }]), ...(more.faq.length ? [faqLd(more.faq)] : [])] });
 }
 
 export const labPages = () => [
@@ -56,7 +60,7 @@ export const labPages = () => [
   ['lab/worldcup', labPage('worldcup', '라면 월드컵', '두 그릇 가운데 더 끌리는 쪽을 고르세요. 끝까지 고르면 모두의 결과와 비교해 드려요.', '<p class="muted">준비하는 중이에요</p>', '16강, 32강 라면 월드컵으로 나의 최애 라면을 찾고 모두의 우승 기록과 비교해요.')],
   ['lab/timer', labPage('timer', '조리 타이머', '봉지에 적힌 시간을 맞추고 시작을 누르세요. 화면을 켜 둔 채로 쓰면 가장 정확해요.', timerHTML(), '라면 조리 타이머. 3분, 4분, 4분 30초 같은 시간을 맞추고, 계란 넣을 때와 불 끌 때를 알려 줘요.')],
   ['lab/water', labPage('water', '물 양 계산기', '봉지 뒷면에 적힌 한 봉지 물 양을 넣으면 여러 봉지를 끓일 때 필요한 물을 계산해요.', waterHTML(), '라면 여러 봉지를 끓일 때 필요한 물 양을 ml, 종이컵, 계량컵으로 계산해요.')],
-  ['lab/heat', labPage('heat', '맵기 사다리', '라면 회사가 밝혀 기사에 실린 스코빌 지수(SHU)로 매운 순서를 줄 세웠어요. 막대 오른쪽 숫자는 신라면(3,400 SHU)의 몇 배인지예요.', heatHTML(), '신라면, 불닭볶음면, 핵불닭, 틈새라면, 킹뚜껑까지 라면 회사가 밝힌 스코빌 지수로 줄 세운 맵기 사다리.', '')],
+  ['lab/heat', labPage('heat', '맵기 사다리', '라면 회사가 밝혀 기사에 실린 스코빌 지수(SHU)로 매운 순서를 줄 세운 맵기 사다리예요. 막대 오른쪽 숫자는 신라면(3,400 SHU)의 몇 배인지예요.', heatHTML(), `신라면 3,400, 불닭볶음면 4,404, 틈새라면 9,416, 킹뚜껑 12,000 SHU. 라면 ${RAMEN.filter((r) => r.shu).length}가지의 스코빌 지수를 매운 순서로 정리하고 진라면·열라면·불닭의 맵기를 비교했어요.`, '')],
   ['lab/pick', labPage('pick', '오늘의 라면 뽑기', '고르기 어려운 날엔 뽑기에 맡겨 보세요. 조건을 정하면 그 안에서 하나를 골라 드려요.', pickHTML(), '나라, 맵기, 종류를 고르면 오늘 먹을 라면 하나를 골라 주는 라면 뽑기.', 'fun.js')],
   ['lab/match', labPage('match', '나에게 맞는 라면 찾기', '맵기, 국물, 맛, 나라, 면까지 다섯 가지만 답해 주세요. 도감에 실린 라면 가운데 잘 맞을 세 가지를 골라 드려요.', matchHTML(), '맵기, 국물, 맛, 나라, 면 취향을 고르면 도감 속 라면 가운데 잘 맞을 라면 세 가지를 추천해요.', 'fun.js')],
   ['lab/quest', labPage('quest', '라면 도전 과제', '주제마다 모아 둔 라면을 하나씩 먹어 보며 채워 가는 목록이에요. 다 채우면 완주 표시가 붙어요.', questHTML(), '세계 TOP 10 정복, 맵기 사다리 완주, 라면 세계 일주, 과자 라면 모으기. 먹어 본 라면에 표시하며 채워 가는 라면 도전 과제.', 'fun.js')],
@@ -66,6 +70,17 @@ export const labPages = () => [
 
 // 맵기 사다리: 회사가 밝힌 스코빌 지수만 줄 세워요
 const SHIN = 3400;
+function heatLd() {
+  const L = RAMEN.filter((r) => r.shu).sort((a, b) => b.shu.v - a.shu.v);
+  return [{
+    '@context': 'https://schema.org', '@type': 'WebPage', name: '라면 스코빌 지수 순위', url: abs('/lab/heat/'), inLanguage: 'ko', abstract: heatAnswer(), dateModified: '%%MOD%%',
+    mainEntity: { '@type': 'ItemList', name: '라면 스코빌 지수 순위', itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: L.length, itemListElement: L.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `${r.n} ${r.shu.v.toLocaleString('ko-KR')} SHU`, url: abs(`/ramen/${r.s}/`) })) },
+  }, {
+    '@context': 'https://schema.org', '@type': 'Dataset', name: '라면 스코빌 지수(SHU) 표', description: `한국 라면 ${L.length}가지의 스코빌 지수를 회사 발표와 언론 보도에서 모은 표예요. 제품마다 출처를 적었어요.`, url: abs('/lab/heat/'), inLanguage: 'ko', isAccessibleForFree: true, dateModified: '%%MOD%%',
+    creator: { '@type': 'Organization', name: SITE_NAME, url: abs('/') }, variableMeasured: { '@type': 'PropertyValue', name: '스코빌 지수', unitText: 'SHU' },
+    distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: abs('/data/ramen.json') },
+  }];
+}
 function heatHTML() {
   const list = RAMEN.filter((r) => r.shu).sort((a, b) => b.shu.v - a.shu.v || a.n.localeCompare(b.n, 'ko'));
   const max = list[0].shu.v;
@@ -75,21 +90,37 @@ function heatHTML() {
 <span class="hrow-n">${i + 1}</span>
 <span class="hrow-name"><a href="/ramen/${r.s}/">${esc(r.n)}</a><small>${esc(r.maker)}</small></span>
 <span class="hrow-bar"><i style="width:${Math.max(3, r.shu.v / max * 100).toFixed(1)}%"></i></span>
-<span class="hrow-v"><b>${r.shu.v.toLocaleString('ko-KR')}</b> SHU<small>${r.s === 'shin-ramyun' ? '기준' : `신라면 × ${x >= 10 ? Math.round(x) : x.toFixed(1)}`}</small></span>
+<span class="hrow-v"><b>${r.shu.v.toLocaleString('ko-KR')}</b> SHU<small>${r.s === 'shin-ramyun' ? '기준' : x < 0.1 ? '신라면의 10분의 1 아래' : `신라면 × ${x >= 10 ? Math.round(x) : x.toFixed(1)}`}</small></span>
 </li>`;
   }).join('');
   const SRC = [
     ['아시아경제(다음), 핵불닭보다 킹뚜껑…K-라면 매운맛 지도 (2024.7.28)', 'https://v.daum.net/v/20240728083011850'],
+    ['뉴스톱, 신라면은 예전보다 매워졌나 팩트체크', 'https://www.newstopkorea.com/news/articleView.html?idxno=29816'],
+    ['SBS, 라면 스코빌 지수와 진라면 매운맛 변화 (2025)', 'https://news.sbs.co.kr/news/endPage.do?news_id=N1008091829'],
+    ['뉴스스페이스, 매운 라면 TOP 10', 'https://www.newsspace.kr/news/article.html?no=7953'],
+    ['아이뉴스24, 킹뚜껑은 왕뚜껑의 약 3배', 'https://www.inews24.com/view/1440609'],
+    ['한국경제, 장인라면 담백한맛 200 SHU (2023.4)', 'https://www.hankyung.com/article/2023041237321'],
+    ['데일리팝, 대파열라면 5,000 SHU', 'https://www.dailypop.kr/news/articleView.html?idxno=72252'],
     ['비즈워치, 신라면=순한 맛 (2023.8.17)', 'https://news.bizwatch.co.kr/article/consumer/2023/08/17/0026'],
     ['디에디트, 어디까지 매워지는 거예요? 매운 라면 리뷰 4 (2023.9.7)', 'https://the-edit.co.kr/55927'],
     ['일간스포츠, 오뚜기 더핫 열라면 7500SHU (2025.8)', 'https://isplus.com/article/view/isp202508200001'],
   ];
-  return `<ol class="heat-list">${rows}</ol>
-<p class="small muted">값은 라면 회사가 밝혀 기사에 실린 것만 적었어요. 같은 제품도 기사마다 숫자가 조금씩 달라, 여러 제품이 함께 실린 한 기사(아시아경제, 2024.7)를 기준으로 맞추고 그 뒤에 나온 제품만 따로 적었어요. 회사가 값을 밝히지 않은 라면은 빠져 있어요. 용사라면은 가장 매운 단계를 골랐을 때 값이에요.</p>
+  const table = `<div class="table-wrap"><table class="stable"><caption>라면 스코빌 지수와 출처</caption><thead><tr><th scope="col">라면</th><th scope="col">스코빌 지수</th><th scope="col">출처</th></tr></thead><tbody>${list.map((r) => `<tr><th scope="row"><a href="/ramen/${r.s}/">${esc(r.n)}</a></th><td class="nw">${r.shu.v.toLocaleString('ko-KR')} SHU</td><td>${esc(r.shu.src)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="answer-box"><p class="answer-label">짧게 답하면</p><p class="answer-text">${esc(heatAnswer())}</p></div>
+<ol class="heat-list">${rows}</ol>
+<p class="small muted">값은 라면 회사가 밝혀 기사에 실린 것만 적었어요. 같은 제품도 기사마다 숫자가 조금씩 달라, 여러 제품이 함께 실린 한 기사(아시아경제, 2024.7)를 기준으로 맞추고 그 뒤에 나온 제품만 따로 적었어요. 회사가 값을 밝히지 않은 라면은 빠져 있어요. 용사라면은 가장 매운 단계를 골랐을 때 값이에요. 다른 순위 기사에는 염라대왕라면(21,000 SHU)과 불마왕라면(14,444 SHU)도 나오는데, 아직 도감에 없어 표에는 넣지 않았어요.</p>
+<section class="sec faq" aria-labelledby="h-heat-faq">
+${secHead('어느 라면이 더 매울까', moreLink('/ramen/spicy/', '매운 라면 모두'), 'h-heat-faq')}
+${heatFaq().map(([q, a]) => `<div class="faq-item"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}
+</section>
+<section class="sec" aria-labelledby="h-heat-table">
+${secHead('숫자와 출처', '', 'h-heat-table')}
+${table}
+</section>
 <section class="sec heat-story" aria-labelledby="h-heat-story">
 ${secHead('매운맛 이야기', '', 'h-heat-story')}
 <div class="heat-cards">
-<div class="heat-card"><h3>신라면도 점점 매워졌어요</h3><p>신라면의 스코빌 지수는 처음에 1,300 정도였어요. 매운 라면이 늘던 2012년 2,000대로 올렸고, 2015년 지금의 3,400 SHU가 됐다고 해요. 2023년에는 그 두 배가 넘는 <a href="/ramen/shin-ramyun-the-red/">신라면 더 레드</a>(7,500 SHU)가 나왔어요.</p></div>
+<div class="heat-card"><h3>신라면도 점점 매워졌어요</h3><p>신라면의 스코빌 지수는 2017년에 한 번 올라 지금 3,400 SHU예요. 그 전에는 2,900이었다는 확인 기사가 있고, 1,300에서 시작해 두 번 올랐다고 적은 기사도 있어 예전 숫자는 자료마다 달라요. 진라면 매운맛도 2,000에서 3,000 SHU로 올랐다고 오뚜기가 설명했어요. 2023년에는 그 두 배가 넘는 <a href="/ramen/shin-ramyun-the-red/">신라면 더 레드</a>(7,500 SHU)가 나왔어요.</p></div>
 <div class="heat-card"><h3>숫자가 전부는 아니에요</h3><p>스코빌 지수는 매운 성분을 설탕물에 몇 배 희석해야 매운맛이 사라지는지로 재요. 그래서 국물에 풀리는 라면과 소스가 면에 바로 묻는 볶음면은 숫자가 같아도 느끼는 맵기가 달라요. 신라면 더 레드는 불닭볶음면보다 숫자가 높지만 국물에 희석돼 체감은 비슷하다는 후기도 있어요.</p></div>
 <div class="heat-card"><h3>맵기 표시는 아직 제각각</h3><p>농림축산식품부는 2018년부터 라면 매운맛을 네 단계로 표시하도록 권했지만, 실제로 표시한 제품은 드물어요. 삼양식품은 불닭에 자체 단계(BFL)를, 맵탱에는 매운맛을 다섯 갈래로 나눈 ‘스파이시 펜타곤’을 붙여요.</p></div>
 <div class="heat-card"><h3>덴마크 리콜 소동</h3><p>2024년 덴마크 정부가 핵불닭볶음면 등을 너무 맵다며 리콜했다가, 스코빌 지수를 잰 방식에 오류가 있었다는 한국 정부와 삼양식품의 지적을 받아들여 리콜을 풀었어요.</p></div>
