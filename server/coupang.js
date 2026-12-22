@@ -58,22 +58,36 @@ async function left(db, kind) { return Math.max(0, BUDGET[kind] - await used(db,
 
 // ---------- 상품 고르기 ----------
 // 쿠팡 검색 결과 가운데 도감의 그 라면이 분명한 상품만 골라요. 애매하면 고르지 않아요(엉뚱한 상품 연결 금지)
-const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-_.,·:;!?'"()[\]{}/+&~]/g, '');
-const tokens = (s) => String(s || '').split(/\s+/).map(norm).filter(Boolean);
-const hasAll = (pn, toks) => toks.length > 0 && toks.every((t) => pn.includes(t));
-const JUNK = ['그릇', '냄비', '키링', '스티커', '인형', '굿즈', '티셔츠', '쿠션', '포스터', '모형', '장난감', '케이스', '파우치', '양말', '피규어', '자석', '볼펜', '노트'];
-const CUPWORD = ['컵', '사발', '용기', '큰컵', '소컵', '왕컵'];
+// 상품 이름에서 회사 이름·중량·개수·포장 말을 뺀 나머지가 도감 이름과 똑같을 때만 골라요
+// (여러 라면을 섞은 세트, 다른 맛, 사은품 끼운 상품은 고르지 않아요)
+export const ALGO = '2';
+const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-_.,·:;!?'"()[\]{}/+&~×*]/g, '');
+const BRANDS = ['농심', '오뚜기', '삼양식품', '삼양', '팔도', '하림', '더미식', '풀무원'];
+const PACK = ['멀티팩', '멀티', '봉지라면', '컵라면', '봉지', '박스', '번들', '대용량', '정품', '무료배송', '한박스', '라면box', 'box'];
+const MIXED = /세트|모음|혼합|골라|샘플러|증정|사은품|선물|기획|구성|외\s*\d|[+&]/;
+const CUPWORD = ['컵', '사발', '용기'];
+export function coreName(productName) {
+  let t = String(productName || '').toLowerCase()
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    .replace(/\d+(\.\d+)?\s*(kg|g|ml|l|개입|개|입|봉|팩|p|ea|매|박스|box|번들|묶음|인분)/g, ' ')
+    .replace(/\d+\s*[x×*]\s*\d+/g, ' ')
+    .replace(/[x×*]\s*\d+/g, ' ')
+    .replace(/(^|\s)[x×*](?=\s|$)/g, ' ');
+  for (const w of BRANDS) t = t.split(w).join(' ');
+  t = norm(t);
+  for (const w of PACK) t = t.split(w).join('');
+  return t;
+}
 export function pickProduct(it, products) {
-  const nameT = tokens(it.n);
   const nameN = norm(it.n);
   for (const p of products || []) {
-    const pn = norm(p.productName);
-    if (!pn || !p.productUrl) continue;
-    if (!hasAll(pn, nameT)) continue;
+    const raw = String(p.productName || '');
+    if (!raw || !p.productUrl) continue;
+    if (MIXED.test(raw)) continue;
+    const pn = norm(raw);
     if (it.b && !pn.includes(norm(it.b))) continue;
-    if ((it.ex || []).some((x) => hasAll(pn, tokens(x)))) continue; // 더 긴 다른 라면 이름(예: 신라면 → 신라면 블랙)
-    if (JUNK.some((w) => pn.includes(w) && !nameN.includes(w))) continue;
-    if (['소스', '스프만', '건더기'].some((w) => pn.includes(w) && !nameN.includes(w))) continue;
+    const want = coreName(it.n);
+    if (!want || coreName(raw) !== want) continue;
     const cupish = CUPWORD.some((w) => pn.includes(w));
     if (it.f === 'bag' && cupish && !CUPWORD.some((w) => nameN.includes(w))) continue;
     if ((it.f === 'cup' || it.f === 'bigcup') && !cupish && !CUPWORD.some((w) => nameN.includes(w))) continue;
@@ -93,6 +107,10 @@ export async function tick(request, env, { force = false } = {}) {
   const last = Number(await kvGet(db, 'cp:tick')) || 0;
   if (!force && now - last < 10 * 60e3) return { ok: true, skipped: 'too-soon' };
   await kvSet(db, 'cp:tick', now).run();
+  // 상품 고르는 기준이 바뀌면 상품 링크를 처음부터 다시 찾아요
+  if ((await kvGet(db, 'cp:algo')) !== ALGO) {
+    await db.batch([db.prepare("DELETE FROM cp_links WHERE kind IN ('product', 'none')"), kvSet(db, 'cp:algo', ALGO)]);
+  }
 
   const out = { ok: true, report: null, products: 0, searchLinks: 0, nomatch: 0, errors: [] };
   const sub = subIdOf(env);
