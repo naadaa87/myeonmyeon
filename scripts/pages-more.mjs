@@ -55,17 +55,17 @@ ${more.html}
 }
 
 export const labPages = () => [
-  ['lab/map', labPage('map', '맛 지도', '두 칸을 골라 라면들이 어디쯤 있는지 봐요. 점을 누르면 그 라면으로 가요.', '<p class="muted">지도를 그리는 중이에요</p>', '회원들의 한 그릇 기록으로 그린 라면 맛 지도. 맵기, 진하기, 면 탄력 등 두 칸을 골라 라면 위치를 비교해요.')],
-  ['lab/compare', labPage('compare', '라면 비교', '라면을 두세 개 골라 나란히 놓아 보세요. 맛 지도는 기록이 모인 라면만 그려요.', '<p class="muted">불러오는 중이에요</p>', '라면 두세 개를 골라 맛 지도, 별점, 기본 정보를 나란히 비교해요.')],
-  ['lab/worldcup', labPage('worldcup', '라면 월드컵', '두 그릇 가운데 더 끌리는 쪽을 고르세요. 끝까지 고르면 모두의 결과와 비교해 드려요.', '<p class="muted">준비하는 중이에요</p>', '16강, 32강 라면 월드컵으로 나의 최애 라면을 찾고 모두의 우승 기록과 비교해요.')],
-  ['lab/timer', labPage('timer', '조리 타이머', '봉지에 적힌 시간을 맞추고 시작을 누르세요. 화면을 켜 둔 채로 쓰면 가장 정확해요.', timerHTML(), '라면 조리 타이머. 3분, 4분, 4분 30초 같은 시간을 맞추고, 계란 넣을 때와 불 끌 때를 알려 줘요.')],
-  ['lab/water', labPage('water', '물 양 계산기', '봉지 뒷면에 적힌 한 봉지 물 양을 넣으면 여러 봉지를 끓일 때 필요한 물을 계산해요.', waterHTML(), '라면 여러 봉지를 끓일 때 필요한 물 양을 ml, 종이컵, 계량컵으로 계산해요.')],
+  ['lab/map', labPage('map', '맛 지도', '두 칸을 골라 라면들이 어디쯤 있는지 봐요. 점을 누르면 그 라면으로 가요.', '<p class="muted">지도를 그리는 중이에요</p>', '회원들의 한 그릇 기록으로 그린 라면 맛 지도. 맵기, 진하기, 면 탄력 등 두 칸을 고르면 비슷한 맛의 라면이 어디 있는지 한눈에 보여요.')],
+  ['lab/compare', labPage('compare', '라면 비교', '라면을 두세 개 골라 나란히 놓아 보세요. 맛 지도는 기록이 모인 라면만 그려요.', '<p class="muted">불러오는 중이에요</p>', '신라면과 진라면, 짜파게티와 짜슐랭, 너구리와 오동통면처럼 헷갈리는 라면 두세 개를 골라 맵기와 스코빌 지수, 맛 지도, 별점을 나란히 비교해요.')],
+  ['lab/worldcup', labPage('worldcup', '라면 월드컵', '두 그릇 가운데 더 끌리는 쪽을 고르세요. 끝까지 고르면 모두의 결과와 비교해 드려요.', '<p class="muted">준비하는 중이에요</p>', '8강, 16강, 32강 라면 월드컵으로 나의 최애 라면을 찾아요. 국물 라면이나 컵라면만 골라서 할 수도 있고, 끝나면 모두가 고른 우승 라면과 비교해 드려요.')],
+  ['lab/timer', labPage('timer', '조리 타이머', '봉지에 적힌 시간을 맞추고 시작을 누르세요. 화면을 켜 둔 채로 쓰면 가장 정확해요.', timerHTML(), '신라면 4분 30초, 너구리 5분, 틈새라면 3분 30초. 라면 끓이는 시간을 맞추면 계란 넣을 때와 불 끌 때를 소리로 알려 주는 라면 타이머예요.')],
+  ['lab/water', labPage('water', '물 양 계산기', '봉지 뒷면에 적힌 한 봉지 물 양을 넣으면 여러 봉지를 끓일 때 필요한 물을 계산해요.', waterHTML(), '라면 2개, 3개, 4개, 5개를 끓일 때 필요한 물 양을 ml와 종이컵, 계량컵으로 계산해요. 한 봉지 물 양과 국물 진하기만 정하면 바로 나와요.')],
   ['lab/heat', labPage('heat', '맵기 사다리', '라면 회사가 밝혀 기사에 실린 스코빌 지수(SHU)로 매운 순서를 줄 세운 맵기 사다리예요. 막대 오른쪽 숫자는 신라면(3,400 SHU)의 몇 배인지예요.', heatHTML(), `신라면 3,400, 불닭볶음면 4,404, 틈새라면 9,416, 킹뚜껑 12,000 SHU. 라면 ${RAMEN.filter((r) => r.shu).length}가지의 스코빌 지수를 매운 순서로 정리하고 진라면·열라면·불닭의 맵기를 비교했어요.`, '')],
-  ['lab/pick', labPage('pick', '오늘의 라면 뽑기', '고르기 어려운 날엔 뽑기에 맡겨 보세요. 조건을 정하면 그 안에서 하나를 골라 드려요.', pickHTML(), '나라, 맵기, 종류를 고르면 오늘 먹을 라면 하나를 골라 주는 라면 뽑기.', 'fun.js')],
-  ['lab/match', labPage('match', '나에게 맞는 라면 찾기', '맵기, 국물, 맛, 나라, 면까지 다섯 가지만 답해 주세요. 도감에 실린 라면 가운데 잘 맞을 세 가지를 골라 드려요.', matchHTML(), '맵기, 국물, 맛, 나라, 면 취향을 고르면 도감 속 라면 가운데 잘 맞을 라면 세 가지를 추천해요.', 'fun.js')],
+  ['lab/pick', labPage('pick', '오늘의 라면 뽑기', '고르기 어려운 날엔 뽑기에 맡겨 보세요. 조건을 정하면 그 안에서 하나를 골라 드려요.', pickHTML(), '오늘 무슨 라면 먹을지 못 정했다면 뽑기에 맡겨 보세요. 나라, 맵기, 종류를 고르면 면면 도감에 실린 라면 가운데 하나를 골라 드려요.', 'fun.js')],
+  ['lab/match', labPage('match', '나에게 맞는 라면 찾기', '맵기, 국물, 맛, 나라, 면까지 다섯 가지만 답해 주세요. 도감에 실린 라면 가운데 잘 맞을 세 가지를 골라 드려요.', matchHTML(), '맵기, 국물, 맛, 나라, 면 다섯 가지 취향만 고르면 도감에 실린 한국·해외 라면 가운데 내 입맛에 잘 맞을 라면 세 가지를 추천해 드려요.', 'fun.js')],
   ['lab/quest', labPage('quest', '라면 도전 과제', '주제마다 모아 둔 라면을 하나씩 먹어 보며 채워 가는 목록이에요. 다 채우면 완주 표시가 붙어요.', questHTML(), '세계 TOP 10 정복, 맵기 사다리 완주, 라면 세계 일주, 과자 라면 모으기. 먹어 본 라면에 표시하며 채워 가는 라면 도전 과제.', 'fun.js')],
-  ['lab/chosung', labPage('chosung', '라면 초성 퀴즈', '초성만 보고 라면 이름을 맞혀 보세요. 한 판에 열 문제, 막히면 힌트를 쓸 수 있어요.', chosungHTML(), 'ㅅㄹㅁ은 신라면. 초성만 보고 라면 이름을 맞히는 라면 초성 퀴즈 10문제.', 'fun.js')],
-  ['lab/quiz', labPage('quiz', '라면 퀴즈', '문제는 매번 섞여서 나와요. 다 풀면 점수와 함께 더 읽을거리를 보여 드려요.', quizHTML(), '세계 첫 라면부터 나라별 라면 문화까지, 라면 상식 퀴즈 10문제.', 'fun.js')],
+  ['lab/chosung', labPage('chosung', '라면 초성 퀴즈', '초성만 보고 라면 이름을 맞혀 보세요. 한 판에 열 문제, 막히면 힌트를 쓸 수 있어요.', chosungHTML(), 'ㅅㄹㅁ은 신라면, ㅉㅍㄱㅌ는 짜파게티. 초성만 보고 라면 이름을 맞히는 퀴즈예요. 모임이나 수업에서 쓰기 좋은 라면 초성 문제와 답 스무 개도 모았어요.', 'fun.js')],
+  ['lab/quiz', labPage('quiz', '라면 퀴즈', '문제는 매번 섞여서 나와요. 다 풀면 점수와 함께 더 읽을거리를 보여 드려요.', quizHTML(), '세계 첫 라면은 언제 나왔을까요? 라면 역사와 스코빌 지수, 나라별 라면 문화까지 라면 상식 퀴즈 10문제를 풀고 답과 짧은 이야기를 함께 읽어요.', 'fun.js')],
 ];
 
 // 맵기 사다리: 회사가 밝힌 스코빌 지수만 줄 세워요
@@ -246,6 +246,14 @@ function waterHTML() {
 const CM_TABS = [['/club/', '클럽 홈'], ['/club/people/', '회원 랭킹'], ['/club/feed/', '면면 리뷰'], ['/recipes/', '레시피 자랑'], ['/club/board/', '자유 게시판'], ['/club/events/', '시식회·번개'], ['/club/levels/', '등급 안내']];
 export const cmTabs = (cur) => `<nav class="sub-tabs" aria-label="후루룩클럽 메뉴">${CM_TABS.map(([h, l]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 const NOJS = '<noscript><p class="notice">후루룩클럽은 자바스크립트를 켜야 쓸 수 있어요.</p></noscript>';
+// 목록이 화면에서 불려 오는 페이지라, 이곳이 어떤 곳인지 글로도 적어 둬요
+const CLUB_TEXT = {
+  '/club/': ['후루룩클럽은 이런 곳이에요', ['라면을 좋아하는 사람들이 끓인 라면을 자랑하고, 나만의 조합을 나누고, 새로 나온 라면을 먹어 본 후기를 남기는 커뮤니티예요. 글은 누구나 읽을 수 있고, 쓰려면 회원으로 가입하면 돼요.', '처음이라면 <a href="/club/feed/">면면 리뷰</a>에서 다른 사람의 한 그릇을 구경하고, <a href="/club/board/">자유 게시판</a>에서 투표에 참여해 보세요. 따라 해 볼 조합은 <a href="/guide/combos/">라면 꿀조합 모음</a>과 <a href="/recipes/">레시피 자랑</a>에 있어요. 활동하면 <a href="/club/levels/">등급과 배지</a>가 올라가요.']],
+  '/club/board/': ['이런 글을 올려 주세요', ['라면 이야기, 나만의 조합과 레시피, 시식 후기, 새로 나온 라면 제보, 끓이는 법 질문, 취향 투표를 말머리로 나눠 올려요. 편의점에서 처음 보는 라면을 만났다면 사진과 함께 신상 제보로 알려 주세요.', '물 양이나 유통기한처럼 자주 나오는 질문은 <a href="/guide/">라면 상식</a>에 답을 정리해 두었어요. 제품을 받고 쓴 글은 받았다고 꼭 밝혀 주세요. 자세한 규칙은 <a href="/club/rules/">이용 규칙</a>에 있어요.']],
+  '/club/feed/': ['면면 리뷰는 이렇게 모여요', ['라면을 먹고 별점과 또 먹을지, 끓인 방법, 넣은 재료를 남기면 이곳에 최신순으로 올라와요. 한 사람이 라면 하나에 남긴 기록은 한 개만 세고, 제품을 받고 남긴 기록에는 표시가 붙어요.', '리뷰가 모이면 <a href="/rank/">라면 랭킹</a>과 <a href="/lab/map/">맛 지도</a>에 반영돼요. 먹어 본 라면이 있다면 <a href="/ramen/">라면 도감</a>에서 찾아 첫 기록을 남겨 보세요.']],
+  '/club/people/': ['회원 랭킹은 이렇게 정해요', ['활동왕은 이달에 받은 활동 점수로 정하고 달이 바뀌면 새로 시작해요. 기록왕은 지금까지 기록한 라면 수로, 인기쟁이는 받은 별로 정해요. 점수는 활동으로만 쌓여요.', '점수 받는 법은 <a href="/club/levels/">등급과 배지 안내</a>에 표로 적어 두었어요.']],
+  '/club/events/': ['시식회와 번개 이용 안내', ['시식회는 새로 나온 라면이나 구하기 어려운 라면을 나눠 맛보는 모임이고, 번개는 가까운 회원끼리 같이 끓여 먹는 모임이에요. 일정이 올라오면 이곳에서 지역과 날짜, 모집 인원을 볼 수 있어요.', '처음 만나는 사람과는 사람이 많은 곳에서 만나고, 알레르기가 있다면 라면 재료를 미리 확인하세요. 라면 축제나 가 볼 만한 곳은 <a href="/story/places/">라면 성지 여행</a>에 모았어요.']],
+};
 function cmPage({ p, title, h1, lead, kind, desc, noindex = false, banner = false, tab }) {
   const head = banner
     ? pageBanner('banner-club', '후루룩클럽', '시식 모임 · 취향 투표 · 나만의 조합. 라면 좋아하는 사람들의 동네예요.', '친구들이 둘러앉아 라면을 나눠 먹는 장면', '면면 커뮤니티')
@@ -256,18 +264,19 @@ ${cmTabs(tab || p)}
 ${banner ? '' : `<section class="page-head page-head-sm"><h1 data-cm-title>${esc(h1)}</h1>${lead ? `<p>${lead}</p>` : ''}</section>`}
 ${NOJS}
 <div class="cm" data-cm="${kind}"><p class="muted loading">불러오는 중이에요</p></div>
+${CLUB_TEXT[p] ? `<section class="sec lab-text">${secHead(CLUB_TEXT[p][0])}${CLUB_TEXT[p][1].map((x) => `<p>${x}</p>`).join('')}</section>` : ''}
 </div>`;
   return layout({ title: `${title} | ${SITE_NAME}`, description: desc, path: p, body, scripts: ['club.js'], noindex });
 }
 export const clubPages = () => [
-  ['club', cmPage({ p: '/club/', title: '후루룩클럽 - 라면 커뮤니티', h1: '후루룩클럽', kind: 'hub', banner: true, desc: '라면 좋아하는 사람들의 커뮤니티. 조합·레시피, 시식 후기, 취향 투표, 시식회와 번개.' })],
-  ['club/board', cmPage({ p: '/club/board/', title: '후루룩클럽 자유 게시판', h1: '자유 게시판', lead: '라면 이야기, 나만의 조합, 시식 후기, 신상 제보, 질문과 투표.', kind: 'board', desc: '라면 토크, 조합·레시피, 시식 후기, 신상 제보, 질문, 투표 게시판.' })],
+  ['club', cmPage({ p: '/club/', title: '후루룩클럽 - 라면 커뮤니티', h1: '후루룩클럽', kind: 'hub', banner: true, desc: '라면 좋아하는 사람들이 모이는 라면 커뮤니티예요. 나만의 라면 조합과 레시피, 시식 후기, 꼬들면 퍼진면 취향 투표, 시식회와 번개 소식을 나눠요.' })],
+  ['club/board', cmPage({ p: '/club/board/', title: '라면 게시판 - 조합, 후기, 질문 나누는 후루룩클럽', h1: '자유 게시판', lead: '라면 이야기, 나만의 조합, 시식 후기, 신상 제보, 질문과 투표.', kind: 'board', desc: '라면 이야기를 자유롭게 나누는 게시판이에요. 라면 조합과 레시피, 시식 후기, 새로 나온 라면 제보, 끓이는 법 질문, 취향 투표를 올려 주세요.' })],
   ['club/post', cmPage({ p: '/club/post/', title: '게시글', h1: '게시글', kind: 'post', desc: '후루룩클럽 게시글', tab: '/club/board/' })],
   ['club/write', cmPage({ p: '/club/write/', title: '글쓰기', h1: '글쓰기', kind: 'write', desc: '후루룩클럽 글쓰기', noindex: true, tab: '/club/board/' })],
-  ['club/feed', cmPage({ p: '/club/feed/', title: '면면 리뷰 - 회원들이 먹어 보고 남긴 라면 후기', h1: '면면 리뷰', lead: '회원들이 직접 먹어 보고 남긴 한 그릇 기록이에요. 최신순으로 보여 드려요.', kind: 'feed', desc: '면면 회원들이 직접 먹어 보고 남긴 라면 리뷰와 별점, 한 줄 평을 시간순으로 봐요.' })],
-  ['club/events', cmPage({ p: '/club/events/', title: '시식회·번개', h1: '시식회·번개', lead: '같이 끓여 먹고, 신상을 나눠 맛보는 모임이에요. 처음 만나는 사람과는 사람 많은 곳에서 만나요.', kind: 'events', desc: '라면 시식회와 라면 번개 모임 일정.' })],
+  ['club/feed', cmPage({ p: '/club/feed/', title: '면면 리뷰 - 회원들이 먹어 보고 남긴 라면 후기', h1: '면면 리뷰', lead: '회원들이 직접 먹어 보고 남긴 한 그릇 기록이에요. 최신순으로 보여 드려요.', kind: 'feed', desc: '면면 회원들이 직접 먹어 보고 남긴 라면 리뷰와 별점, 한 줄 평이에요. 어떻게 끓였는지, 무엇을 넣었는지, 또 먹을 건지까지 최신순으로 봐요.' })],
+  ['club/events', cmPage({ p: '/club/events/', title: '라면 시식회·번개 모임 일정', h1: '시식회·번개', lead: '같이 끓여 먹고, 신상을 나눠 맛보는 모임이에요. 처음 만나는 사람과는 사람 많은 곳에서 만나요.', kind: 'events', desc: '새로 나온 라면을 함께 맛보는 시식회와 같이 끓여 먹는 라면 번개 일정이에요. 지역과 날짜를 확인하고 신청하거나 직접 모임을 열어 보세요.' })],
   ['club/event', cmPage({ p: '/club/event/', title: '모임 일정', h1: '모임 일정', kind: 'event', desc: '시식회·번개 일정', tab: '/club/events/' })],
-  ['club/people', cmPage({ p: '/club/people/', title: '회원 랭킹', h1: '회원 랭킹', lead: '이달의 활동왕과 기록왕. 순위는 활동 점수로만 정해요.', kind: 'people', desc: '후루룩클럽 이달의 활동왕, 기록왕, 인기쟁이.' })],
+  ['club/people', cmPage({ p: '/club/people/', title: '회원 랭킹 - 이달의 활동왕과 라면 기록왕', h1: '회원 랭킹', lead: '이달의 활동왕과 기록왕. 순위는 활동 점수로만 정해요.', kind: 'people', desc: '후루룩클럽에서 이달에 가장 활발했던 활동왕, 라면을 가장 많이 기록한 기록왕, 별을 많이 받은 인기쟁이와 친절한 답변을 남긴 회원을 보여 드려요.' })],
   ['club/u', cmPage({ p: '/club/u/', title: '회원 도감', h1: '회원 도감', kind: 'profile', desc: '회원의 라면 도감', noindex: true, tab: '' })],
 ];
 
@@ -288,7 +297,7 @@ ${cmTabs('/club/levels/')}
 <ul class="badge-list">${BADGES.map((b) => `<li>${badgeSVG(b, 48, false, glyph)}<div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></div></li>`).join('')}</ul>
 </section>
 </div>`;
-  return layout({ title: `등급과 배지 안내 | ${SITE_NAME} 후루룩클럽`, description: '후루룩클럽 열 단계 등급, 활동 점수, 배지 받는 법.', path: '/club/levels/', body });
+  return layout({ title: `등급과 배지 안내 | ${SITE_NAME} 후루룩클럽`, description: '후루룩클럽 등급 열 단계와 활동 점수 기준, 배지 받는 법을 정리했어요. 라면 기록, 레시피, 댓글마다 몇 점을 받는지 표로 볼 수 있어요.', path: '/club/levels/', body });
 }
 
 const ul = (items) => `<ul class="list">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -403,7 +412,7 @@ ${crumbs([['/', SITE_NAME], ['/contact/', '문의하기']])}
 <button class="btn btn-main btn-lg" type="submit">보내기</button>
 </form>
 </div>`;
-  return layout({ title: `문의하기 | ${SITE_NAME}`, description: `${SITE_NAME} 라면 정보 수정 요청, 오류 신고, 회원·개인정보 문의`, path: '/contact/', body });
+  return layout({ title: `문의하기 | ${SITE_NAME}`, description: `${SITE_NAME}에 문의하는 곳이에요. 도감의 틀린 라면 정보 수정 요청, 새 라면 제보, 화면 오류 신고, 회원 계정과 개인정보 문의를 받아요.`, path: '/contact/', body });
 }
 
 // ---------- 운영 관리 ----------

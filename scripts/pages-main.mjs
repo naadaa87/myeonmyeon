@@ -455,7 +455,10 @@ ${ramenGrid(sim)}
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   }];
   const kw = r.c === 'etc' ? '라면' : `${STYLES[r.c].split('·')[0]}라면`;
-  const desc = `${r.maker} ${r.n}${r.y && !r.d.includes(String(r.y).slice(0, 4)) ? `(${yearText(r.y)} 출시)` : ''}: ${r.d} ${cook ? `물 ${cook.water}${cook.time ? `·${cook.time}` : ''}. ` : ''}맵기, 끓이는 법, 비슷한 라면을 정리했어요.`.replace(/\s+/g, ' ').slice(0, 160);
+  const descTail = sim.length ? `${sim.slice(0, 2).map((x) => x.n).join(', ')} 등 비슷한 라면과 끓이는 법도 함께 봐요.` : '끓이는 법과 비슷한 라면도 함께 봐요.';
+  const descFacts = [r.f ? `${FORMS[r.f]}라면` : '', r.hot != null ? `맵기는 ${HOTS[r.hot]}${r.shu ? `(${num(r.shu.v)} SHU)` : ''}` : '', cook ? `물 ${cook.water.replace('끓는 물 ', '')}${cook.time ? ` ${cook.time}` : ''}` : ''].filter(Boolean).join(', ');
+  const descHead = `${r.maker} ${r.n}${r.y && !r.d.includes(String(r.y).slice(0, 4)) ? `(${yearText(r.y)} 출시)` : ''}: ${r.d}${descFacts ? ` ${descFacts}.` : ''}`.replace(/\s+/g, ' ');
+  const desc = descHead.length + descTail.length < 158 ? `${descHead} ${descTail}` : descHead.length + 14 < 158 ? `${descHead} 끓이는 법도 함께 봐요.` : descHead.slice(0, 157);
   const title = [...(r.shu ? [`${r.n} 스코빌 지수 ${num(r.shu.v)}, 맵기와 끓이는 법`, `${r.n} - 스코빌 ${num(r.shu.v)}, 맵기`] : cook && /ml/.test(cook.water) ? [`${r.n} 물 양과 끓이는 법, 맵기`] : []), `${r.n} - ${r.maker} ${kw} 정보와 맵기, 끓이는 법`, `${r.n} - ${kw} 맵기와 끓이는 법`, `${r.n} - ${r.maker} ${kw}`, r.n]
     .find((t) => t.length <= 38) || r.n;
   return layout({ title: `${title} | ${SITE_NAME}`, description: desc, path, body, scripts: ['ramen.js'], jsonld, ogType: 'product', ogImage: r.pic && r.pic.detail ? picSrc(r, 'square') : '', ogSize: r.pic && r.pic.detail ? [1200, 1200] : null });
@@ -581,7 +584,7 @@ ${crumbs([['/', SITE_NAME], ['/rank/', '랭킹'], ['/rank/rules/', '평가 기�
 <p>같은 사람이 여러 계정으로 기록하는 것 같거나, 광고성 기록이 보이면 기록 옆의 ‘신고’를 눌러 주세요. 서로 다른 회원 다섯 명이 신고하면 일단 가리고 운영자가 확인해요.</p>
 <p><a class="btn btn-main" href="/rank/">랭킹 보러 가기</a></p>
 </div>`;
-  return layout({ title: `평가 기준 - 라면 랭킹 계산법 | ${SITE_NAME}`, description: `${SITE_NAME} 라면 랭킹의 계산식과 기준을 모두 공개해요. 베이지안 평균, 기록 무게, 랭킹 종류, 맛 지도 여덟 칸.`, path: '/rank/rules/', body, jsonld: crumbLd([['/', SITE_NAME], ['/rank/', '랭킹'], ['/rank/rules/', '평가 기준']]) });
+  return layout({ title: `평가 기준 - 라면 랭킹 계산법 | ${SITE_NAME}`, description: `${SITE_NAME} 라면 랭킹의 계산식과 기준을 모두 공개해요. 베이지안 평균, 기록 무게, 랭킹 종류, 맛 지도 여덟 칸까지, 순위가 어떻게 나오는지 그대로 볼 수 있어요.`, path: '/rank/rules/', body, jsonld: crumbLd([['/', SITE_NAME], ['/rank/', '랭킹'], ['/rank/rules/', '평가 기준']]) });
 }
 
 // ---------- 신상 레이더 ----------
