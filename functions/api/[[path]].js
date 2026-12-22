@@ -22,6 +22,7 @@ import { community } from '../../server/community.js';
 import { contact } from '../../server/contact.js';
 import { proposal } from '../../server/partner.js';
 import { publicLinks } from '../../server/shop.js';
+import { cpTickRoute } from '../../server/coupang.js';
 import { admin } from '../../server/admin.js';
 import { ramenRoutes } from '../../server/ramen.js';
 import { levelInfo } from '../../server/growth.js';
@@ -83,9 +84,11 @@ export async function onRequest(context) {
     if (route === 'health') return json({ ok: true, db: !!env.DB, admin: !!env.ADMIN_PASSWORD, coupangApi: !!(env.COUPANG_ACCESS_KEY && env.COUPANG_SECRET_KEY) });
     if (!env.DB) return fail('지금은 쓸 수 없어요. 운영자가 저장 공간(D1)을 아직 연결하지 않았어요.', 503);
     // 다른 사이트에서 몰래 보내는 요청은 받지 않아요 (운영 관리는 비밀번호 헤더로 따로 확인)
-    if (write && route !== 'admin' && route !== 'admin-login' && route !== 'event' && !sameOrigin(request)) return fail('이 사이트에서 보낸 요청만 받아요.', 403);
+    if (write && route !== 'admin' && route !== 'admin-login' && route !== 'event' && route !== 'cp-tick' && !sameOrigin(request)) return fail('이 사이트에서 보낸 요청만 받아요.', 403);
     await ensureSchema(env.DB);
     if (route === 'shoplinks' && request.method === 'GET') return await publicLinks(env);
+    // 쿠팡 API 일 조금씩 하기 (GitHub Actions가 30분마다 불러요. 한도와 간격은 server/coupang.js가 지켜요)
+    if (route === 'cp-tick' && (request.method === 'POST' || request.method === 'GET')) return await cpTickRoute(request, env);
     if (route === 'img' && request.method === 'GET') return await serveImage(env, String(parts[1] || ''), parts[2] === 's');
 
     if (route === 'report' && request.method === 'POST') return await postReport(request, env);

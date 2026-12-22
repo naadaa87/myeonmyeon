@@ -3,7 +3,7 @@
 // 실행: npm run build  (Cloudflare Pages 빌드 명령도 같아요)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, OUT, STATIC, BUILD, cfg, SITE, abs, SITE_NAME, RAMEN, BY, MAKERS, cho, ramenSearchText, releaseKey, today, readJSON, esc, PHOTOS, PHOTO_PROBLEMS, PAGEHASH, yearText } from './lib.mjs';
+import { ROOT, OUT, STATIC, BUILD, cfg, SITE, abs, SITE_NAME, RAMEN, BY, MAKERS, cho, ramenSearchText, releaseKey, today, readJSON, esc, PHOTOS, PHOTO_PROBLEMS, PAGEHASH, yearText , BOX_OK } from './lib.mjs';
 import { homePage, dogamPage, ramenPage, recordPage, rankPage, rankRulesPage, newPage, shopPage } from './pages-main.mjs';
 import { storyHubPage, storyPage, timelinePage, wordsPage, STORIES } from './pages-story.mjs';
 import { recipeListPage, recipeWritePage, recipeViewPage } from './pages-recipes.mjs';
@@ -158,10 +158,20 @@ write('data/ramen.json', JSON.stringify({ built: today, ramen: compact }));
 }
 
 // 구매 버튼(/go/)이 읽는 상품 목록: 라면 주소 -> 이름, 쿠팡 검색어, 고정 링크
+// k: 링크 만드는 방식(r = 상품 검색으로 그 라면 찾기, 그 밖 = 쿠팡 검색 결과 링크), f: 형태, b: 상품 이름에 꼭 있어야 하는 회사 이름,
+// ex: 이 라면 이름을 품은 더 긴 다른 라면 이름(신라면 → 신라면 블랙)이라 그 상품은 고르지 않아요 (server/coupang.js)
+const BRAND = { nongshim: '농심', ottogi: '오뚜기', samyang: '삼양', paldo: '팔도', harim: '하림', pulmuone: '풀무원' };
+const toks = (x) => x.split(/\s+/).map((t) => t.toLowerCase().replace(/[^0-9a-z가-힣]/g, '')).filter(Boolean);
 const items = {};
-for (const r of RAMEN) items[r.s] = { n: r.n, q: r.q || `${r.maker} ${r.n}`, u: r.u || '' };
-for (const [id, it] of Object.entries(KITCHEN_ITEMS)) items[id] = it;
-for (const [id, it] of Object.entries(SHOP.items || {})) items[id] = { n: it.n || id, q: it.q || it.n || id, u: it.u || it.url || '' };
+for (const r of RAMEN) {
+  const mine = toks(r.n);
+  const ex = RAMEN.filter((o) => o.s !== r.s && o.n !== r.n && mine.every((t) => toks(o.n).join('').includes(t)) && o.n.replace(/\s/g, '').length > r.n.replace(/\s/g, '').length).map((o) => o.n);
+  items[r.s] = { n: r.n, q: r.q || `${r.maker} ${r.n}`, u: r.u || '', k: 'r', f: r.f || '', b: BRAND[r.m] || '', ex };
+}
+// 묶음(멀티팩·박스) 보기: 한국 라면 가운데 판매 중인 것
+for (const r of RAMEN) if (BOX_OK(r)) items[`box-${r.s}`] = { n: `${r.n} 묶음`, q: `${r.q || `${r.maker} ${r.n}`} ${r.f === 'bag' ? '멀티팩' : '박스'}`, u: '', k: 'box' };
+for (const [id, it] of Object.entries(KITCHEN_ITEMS)) items[id] = { ...it, k: 'k' };
+for (const [id, it] of Object.entries(SHOP.items || {})) items[id] = { n: it.n || id, q: it.q || it.n || id, u: it.u || it.url || '', k: 's' };
 write('data/shop.json', JSON.stringify({ items, shelves: SHOP.shelves.map((s) => ({ id: s.id, title: s.title, auto: s.auto || '', items: s.items || [] })) }));
 
 // 앱처럼 설치

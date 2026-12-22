@@ -428,3 +428,6 @@ export const ramenGrid = (list, opt) => `<div class="rgrid">${list.map((r, i) =>
 export const goHref = (id, from) => `/go/${id}${from ? `?from=${from}` : ''}`;
 export const buyLink = (id, from, label = '쿠팡에서 보기', cls = 'btn btn-buy') => `<a class="${cls}" href="${goHref(id, from)}" rel="sponsored nofollow noopener" target="_blank" data-buy="${id}" data-kpi="쿠팡 이동">${icon('i-cart')}${esc(label)}</a>`;
 export const DISCLOSURE = '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+
+// 묶음(멀티팩·박스) 구매 링크를 두는 라면: 한국 회사의 판매 중인 봉지·컵 라면 (편의점·마트 단독은 빼요)
+export const BOX_OK = (r) => !!r && r.co === 'kr' && r.st === 'sale' && ['bag', 'cup', 'bigcup'].includes(r.f) && !['gs25', 'cu', 'seven', 'emart24', 'emart', 'homeplus', 'lottemart'].includes(r.m);

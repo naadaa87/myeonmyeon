@@ -6,6 +6,7 @@ import { removeComment, removeBowl } from './community.js';
 import { demoData } from './demo.js';
 import { adminProposals } from './partner.js';
 import { kpi, coupangResults } from './kpi.js';
+import { adminCpApi } from './coupang.js';
 import { deleteRecipe, removeReview, setImagesHidden } from './recipes.js';
 
 const TABLE = { post: 'posts', event: 'events', club: 'clubs', comment: 'comments', bowl: 'bowls', recipe: 'recipes', rreview: 'recipe_reviews' };
@@ -87,6 +88,7 @@ export async function admin(request, env, parts) {
 
   // 지표(KPI)와 쿠팡 파트너스 실적
   if (section === 'kpi' && m === 'GET') return kpi(request, env, parts.slice(1));
+  if (section === 'cpapi') return adminCpApi(request, env, parts.slice(1));
   if (section === 'cp') return coupangResults(request, env, parts.slice(1));
 
   // 설정 상태

@@ -2,7 +2,7 @@
 import {
   esc, cfg, SITE_NAME, abs, RAMEN, BY, SORTED, NEWEST, MAKERS, layout, icon, WAVE, img, pageBanner, crumbs, crumbLd, secHead, moreLink,
   ramenCard, ramenGrid, hotChip, statusChip, formText, styleText, yearText, releaseKey, buyLink, DISCLOSURE, josa, readJSON, cho, DOGAM_CHECKED, COUNTRIES, WORLD,
-  ramenHero, picSrc, ramenImg, ramenImgSq,
+  ramenHero, picSrc, ramenImg, ramenImgSq, BOX_OK, today,
 } from './lib.mjs';
 import { STYLES, FORMS, STATUS, HOTS, GROUPS, AXES, RANK_RULE, TASTES, NOODLE_TYPES } from '../server/catalog-data.js';
 import { storyHomeCards } from './pages-story.mjs';
@@ -171,15 +171,16 @@ ${promisesHTML()}
 export const newsItem = (n) => `<li class="news-item"><p class="news-date">${esc(n.date.replace(/-/g, '.'))}</p><div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="news-meta">${n.ramen.filter((s) => BY[s]).map((s) => `<a class="pill" href="/ramen/${s}/">${esc(BY[s].n)}</a>`).join('')}${n.url ? `<a class="news-src" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.src || '출처')} ${icon('i-ext')}</a>` : ''}</p></div></li>`;
 
 // ---------- 라면몰 상품 카드 ----------
-export function productCard(r, from) {
+export function productCard(r, from, buyId = '') {
   if (!r) return '';
+  const box = buyId && buyId.startsWith('box-');
   return `<article class="pcard" data-s="${r.s}">
 <a class="pcard-img" href="/ramen/${r.s}/">${ramenImgSq(r)}${statusChip(r)}</a>
 <div class="pcard-body">
 <p class="rcard-maker">${esc(r.maker)}${r.f ? ` · ${formText(r)}` : ''}</p>
 <h3><a href="/ramen/${r.s}/">${esc(r.n)}</a></h3>
 <p class="rcard-stat" data-stat>기록 모으는 중</p>
-${buyLink(r.s, from, '쿠팡에서 보기', 'btn btn-buy btn-sm')}
+${buyLink(buyId || r.s, from, box ? '묶음 상품 보기' : '쿠팡에서 보기', 'btn btn-buy btn-sm')}
 </div>
 </article>`;
 }
@@ -337,7 +338,7 @@ ${crumbs(items)}
 <button type="button" class="icon-btn icon-btn-line" data-save="${r.s}" aria-pressed="false" aria-label="저장">${icon('i-bookmark')}</button>
 <button type="button" class="icon-btn icon-btn-line" data-share aria-label="공유">${icon('i-share')}</button>
 </div>
-<p class="rhead-buy">${buyLink(r.s, 'ramen-top', `쿠팡에서 ${r.n} 보기`, 'btn btn-buy')}<span class="small muted">쿠팡 파트너스 링크예요. 여기서 사면 ${SITE_NAME}이 수수료를 받아요.</span></p>
+<p class="rhead-buy">${buyLink(r.s, 'ramen-top', `쿠팡에서 ${r.n} 보기`, 'btn btn-buy')}${BOX_OK(r) ? buyLink(`box-${r.s}`, 'ramen-box', r.f === 'bag' ? '멀티팩 보기' : '박스로 보기', 'btn btn-line btn-box') : ''}<span class="small muted">쿠팡 파트너스 링크예요. 여기서 사면 ${SITE_NAME}이 수수료를 받아요.</span></p>
 </div>
 </article>
 
@@ -568,13 +569,16 @@ ${ramenGrid(recent)}
 // ---------- 라면몰 ----------
 export function shopPage() {
   const shelf = (s) => {
+    if (s.until && s.until < today) return '';
     let list = [];
     if (s.items) list = s.items.map((x) => BY[x]).filter(Boolean);
     else if (s.auto === 'hot') list = RAMEN.filter((r) => r.hot === 2);
+    const card = (r) => (s.buy === 'box' && BOX_OK(r) ? productCard(r, `shop-${s.id}`, `box-${r.s}`) : productCard(r, `shop-${s.id}`));
     return `<section class="sec shelf" aria-labelledby="sh-${s.id}" ${s.auto === 'rank' ? 'data-shelf-rank' : ''}>
 ${secHead(s.title, '', `sh-${s.id}`)}
 <p class="sec-lead">${esc(s.desc)}</p>
-<div class="shop-row" ${s.auto === 'rank' ? 'data-shelf-list' : ''}>${s.auto === 'rank' ? '<p class="muted">랭킹을 불러오는 중이에요</p>' : list.map((r) => productCard(r, `shop-${s.id}`)).join('')}</div>
+<div class="shop-row" ${s.auto === 'rank' ? 'data-shelf-list' : ''}>${s.auto === 'rank' ? '<p class="muted">랭킹을 불러오는 중이에요</p>' : list.map(card).join('')}</div>
+${(s.gear || []).length ? `<div class="icard-row shelf-gear">${s.gear.map((id) => itemCard('g', id, `shop-${s.id}`, true)).join('')}</div>` : ''}
 </section>`;
   };
   const body = `<div class="wrap">

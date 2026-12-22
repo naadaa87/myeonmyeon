@@ -587,14 +587,35 @@
     });
     return out;
   }
+  // 쿠팡 API 자동 연결 상태와 채널별 실적 (server/coupang.js)
+  var CH_NAME = { myeonmyeon: '면면', pickymom: '픽키맘', rulerule: '룰룰', ssoplemall: '쏘플', seuseurolab: '스스로연구소', '': '기본(채널 없음)' };
+  function cpApiCard(a) {
+    if (!a || !a.ok) return '';
+    if (!a.keys) return card('쿠팡 API 자동 연결', '<p class="notice small">Cloudflare에 COUPANG_ACCESS_KEY와 COUPANG_SECRET_KEY가 아직 없어요. 넣고 다시 배포하면 링크 만들기와 실적 받기가 자동으로 시작돼요.</p>');
+    var r = a.ramen, o = a.others, used = a.used || {};
+    var by = {};
+    (a.report || []).forEach(function (x) { var k = x.sub_id || ''; var b = by[k] || (by[k] = { clicks: 0, orders: 0, gmv: 0, commission: 0, cancels: 0 }); ['clicks', 'orders', 'gmv', 'commission', 'cancels'].forEach(function (f) { b[f] += x[f] || 0; }); });
+    var chRows = Object.keys(by).sort(function (x, y) { return by[y].commission - by[x].commission; }).map(function (k) { var b = by[k]; return [esc(CH_NAME[k] || k) + (k ? ' <small class="muted">' + esc(k) + '</small>' : ''), N(b.clicks), N(b.orders), W(b.gmv), W(b.commission), N(b.cancels)]; });
+    var mine = (a.report || []).filter(function (x) { return x.sub_id === a.subId; }).slice(0, 14);
+    return '<div class="kpi-grid kpi-3">' +
+      kpiCard('라면 상품 링크', N(r.product) + ' / ' + N(r.total), '찾는 중 ' + N(r.waiting) + ' · 같은 상품을 못 찾음 ' + N(r.nomatch) + (r.check ? ' · 확인 필요 ' + N(r.check) : '')) +
+      kpiCard('재료·도구·묶음 링크', N(o.done) + ' / ' + N(o.total), '쿠팡 검색 결과로 가는 채널 링크') +
+      kpiCard('이번 시간 API 사용', '검색 ' + (used.search || 0) + '/' + a.budget.search + ' · 링크 ' + (used.deeplink || 0) + '/' + a.budget.deeplink, a.pausedUntil ? '한도에 걸려 ' + esc(a.pausedUntil.slice(11, 16)) + '(UTC)까지 쉬어요' : '30분마다 조금씩 해요') +
+      '</div>' +
+      card('쿠팡 API 자동 연결', '<p class="small">채널 아이디 <b>' + esc(a.subId) + '</b>로 링크를 만들어요. 마지막 실행 ' + (a.lastTick ? esc(new Date(a.lastTick).toLocaleString('ko-KR')) : '아직 없음') + ', 실적은 ' + (a.lastReport ? esc(a.lastReport) + '에 받았어요' : '아직 받지 않았어요(매일 오후 4시 이후)') + '.' + (a.lastError ? '<br><span class="muted">최근 오류: ' + esc(a.lastError) + '</span>' : '') + '</p>' +
+        '<div class="row-btns"><button type="button" class="btn btn-main" data-cprun>지금 한 번 실행</button>' + (r.nomatch ? '<button type="button" class="btn btn-ghost" data-cpretry>못 찾은 라면 다시 찾기</button>' : '') + '</div>') +
+      card('채널별 실적 (최근 60일, 쿠팡 리포트)', tableHTML(['채널', '클릭', '구매', '합산 금액', '수익', '취소'], chRows, { empty: '아직 받은 실적이 없어요.' }) + '<p class="small muted">채널을 붙이기 전에 만든 링크의 실적은 ‘기본’으로 잡혀요. 같은 쿠팡 계정을 쓰는 다른 사이트 숫자도 함께 보여요.</p>') +
+      (mine.length ? card(esc(CH_NAME[a.subId] || a.subId) + ' 채널 날짜별', tableHTML(['날짜', '클릭', '구매', '합산 금액', '수익'], mine.map(function (x) { return [md(x.day), N(x.clicks), N(x.orders), W(x.gmv), W(x.commission)]; }))) : '') +
+      (a.problems && a.problems.length ? '<details class="card"><summary><b>링크를 못 단 라면 ' + a.problems.length + '가지</b> <span class="muted small">같은 상품이 분명하지 않으면 링크를 만들지 않아요</span></summary>' + tableHTML(['라면', '상태', '쿠팡 검색 첫 상품'], a.problems.map(function (x) { return [esc(x.n), x.status === 'check' ? '확인 필요' : '못 찾음', '<small>' + esc(x.seen || '') + '</small>']; })) + '</details>' : '');
+  }
   function loadCp(p) {
-    Promise.all([api('cp'), api('kpi/summary?from=' + addDay(kstToday(), -89) + '&to=' + kstToday())]).then(function (r) {
-      var j = r[0], s = r[1];
+    Promise.all([api('cp'), api('kpi/summary?from=' + addDay(kstToday(), -89) + '&to=' + kstToday()), api('cpapi')]).then(function (r) {
+      var j = r[0], s = r[1], cpa = r[2];
       if (!j.ok) { failBox(p, j); return; }
       var ours = {};
       (s.days || []).forEach(function (d) { ours[d.day] = d.clicks; });
       var y = addDay(kstToday(), -1);
-      p.innerHTML =
+      p.innerHTML = cpApiCard(cpa) +
         '<div class="notice small"><b>옮겨 적는 순서</b><ol><li><a href="https://partners.coupang.com/#affiliate/ws/report/trend/daily" target="_blank" rel="noopener">쿠팡 파트너스 → 리포트 → 기간별 리포트(일별 실적)</a>에서 날짜별 숫자를 봐요. 숫자는 다음 날 오후 4시쯤 반영돼요.</li><li>아래 칸에 날짜별로 클릭, 구매 건수, 합산 금액, 수익을 넣고 저장해요. 여러 날은 표를 복사해 ‘한꺼번에 붙여 넣기’에 넣으면 돼요.</li><li>저장하면 지표의 구매 전환율·구매액·수익에 바로 쓰여요.</li></ol>쿠팡 파트너스 최종 승인 뒤 Open API 키를 받으면, 이 입력을 자동으로 가져오도록 붙일 수 있어요.</div>' +
         card('하루씩 넣기', '<form class="cp-form" data-cpform>' +
           '<label class="field"><span>날짜</span><input type="date" name="day" value="' + y + '" max="' + kstToday() + '" required></label>' +
@@ -623,6 +644,12 @@
   var cpPreview = [];
   $('#a-coupang').addEventListener('click', function (e) {
     var p = $('#a-coupang'), b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-cprun')) {
+      b.disabled = true; b.textContent = '실행 중이에요';
+      post('cpapi/run').then(function (x) { RS.toast(x.ok ? (x.paused ? '한도 때문에 쉬는 중이에요' : '상품 링크 ' + (x.products || 0) + '개, 검색 링크 ' + (x.searchLinks || 0) + '개를 만들었어요') : (x.message || '실행하지 못했어요')); shown = {}; loadCp(p); });
+      return;
+    }
+    if (b.hasAttribute('data-cpretry')) { post('cpapi/retry').then(function () { RS.toast('다음 실행 때 다시 찾아요'); shown = {}; loadCp(p); }); return; }
     var f = $('[data-cpform]', p);
     if (b.hasAttribute('data-preview')) {
       cpPreview = parsePaste($('[data-paste]', p).value);
@@ -926,7 +953,9 @@
       var shopItems = shopData.items;
       if (j._status !== 200) { p.innerHTML = '<p class="notice">' + esc(j.message || '불러오지 못했어요.') + '</p>'; return; }
       var link = {}, clicks = {};
+      var chan = {};
       j.links.forEach(function (l) { link[l.id] = l.url; });
+      (j.channel || []).forEach(function (l) { link[l.id] = l.url; chan[l.id] = l.kind; });
       j.clicks.forEach(function (c) { clicks[c.id] = c.n; });
       var ids = Object.keys(shopItems).sort(function (a, b) { return (clicks[b] || 0) - (clicks[a] || 0) || (link[a] ? 1 : 0) - (link[b] ? 1 : 0); });
       var done = ids.filter(function (id) { return link[id] || shopItems[id].u; }).length;
@@ -939,7 +968,7 @@
         ids.map(function (id) {
           var it = shopItems[id];
           var search = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.q);
-          var state = link[id] ? '<span class="badge">관리 화면 링크</span>' : it.u ? '<span class="badge">원고 링크</span>' : '<span class="badge badge-warn">수수료 없음</span>';
+          var state = chan[id] ? '<span class="badge">채널 링크 · ' + (chan[id] === 'product' ? '상품' : '검색') + '</span>' : link[id] ? '<span class="badge">관리 화면 링크</span>' : it.u ? '<span class="badge">원고 링크</span>' : '<span class="badge badge-warn">수수료 없음</span>';
           return '<tr data-id="' + id + '"><td><div class="shop-row">' + (it.img ? '<img src="' + esc(it.img) + '" width="48" height="48" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><b>' + esc(it.n) + '</b> ' + state + '<br>' + (it.cu ? '<a class="small" href="' + esc(it.cu) + '" target="_blank" rel="noopener">고른 상품 열기</a> · ' : '') + '<a class="small" href="' + search + '" target="_blank" rel="noopener">쿠팡에서 찾기</a> · <span class="small muted">' + id + '</span></div></div></td><td class="num">' + (clicks[id] || 0) + '</td>' +
             '<td><div class="shop-in"><input data-url value="' + esc(link[id] || '') + '" placeholder="' + esc(it.u || 'https://link.coupang.com/a/...') + '" inputmode="url"><button type="button" class="btn btn-sub btn-sm" data-save>저장</button></div></td></tr>';
         }).join('') + '</tbody></table></div>');

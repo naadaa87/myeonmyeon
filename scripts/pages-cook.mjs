@@ -167,6 +167,25 @@ ${secHead('재료와 도구', '', 'h-ck')}
   return layout({ title: `라면 레시피 ${RECIPES.length}가지 - 라면 맛있게 먹는 법, 꿀조합 | ${SITE_NAME}`, description: '계란 라면, 파기름 라면, 신라면 투움바, 불닭 콘치즈, 냉라면, 부대찌개 라면, 마크정식까지. 라면 레시피와 넣는 재료, 쓰는 도구를 한곳에 정리했어요.', path, body, jsonld, ogType: 'website' });
 }
 
+// 이 레시피 장보기: 사야 할 라면·재료·도구를 한곳에 모아요 (집에 있는 것은 눌러서 지워요)
+function shopList(r, from) {
+  const rows = [];
+  for (const [ref, label] of r.ing) {
+    const id = ref.slice(2);
+    if (ref.startsWith('r:') && BY[id]) rows.push([id, BY[id].n, '라면']);
+    else if (ref.startsWith('p:') && PANTRY[id]) rows.push([`p-${id}`, label, '재료']);
+  }
+  for (const g of r.gear || []) if (GEAR[g]) rows.push([`g-${g}`, GEAR[g].n, '도구']);
+  const seen = new Set();
+  const list = rows.filter(([id]) => (seen.has(id) ? false : seen.add(id)));
+  if (list.length < 2) return '';
+  const n = (k) => list.filter((x) => x[2] === k).length;
+  return `<details class="shoplist" data-shoplist="${r.s}"><summary>${icon('i-check')}<b>장보기 목록</b><span class="muted small">${[['라면', n('라면')], ['재료', n('재료')], ['도구', n('도구')]].filter(([, c]) => c).map(([k, c]) => `${k} ${c}`).join(' · ')}</span></summary>
+<p class="small muted">집에 있는 것은 눌러서 지워 두세요. 이 브라우저에만 기억해요.</p>
+<ul>${list.map(([id, name, kind]) => `<li data-id="${id}"><button type="button" class="shoplist-have" aria-pressed="false" aria-label="${esc(name)} 집에 있어요">${icon('i-check')}</button><span class="shoplist-n">${esc(name)}<small class="muted">${kind}</small></span>${buyLink(id, from, '쿠팡', 'btn btn-buy btn-xs')}</li>`).join('')}</ul>
+</details>`;
+}
+
 export function cookPage(r) {
   const path = `/cook/${r.s}/`;
   const cat = CBY[r.cat];
@@ -193,7 +212,7 @@ ${crumbs(items)}
 <p class="recipe-short">${esc(r.short)}</p>
 <div class="answer-box"><p class="answer-label">짧게 답하면</p><p class="answer-text">${esc(r.ans)}</p></div>
 <dl class="recipe-facts"><div><dt>${icon('i-clock')}시간</dt><dd>${r.min}분</dd></div><div><dt>${icon('i-people')}양</dt><dd>${r.serve}인분</dd></div><div><dt>${icon('i-star')}난이도</dt><dd>${LV[r.lv] || ''}</dd></div>${mainRamen(r) ? `<div><dt>${icon('i-noodle')}쓰는 라면</dt><dd><a href="/ramen/${mainRamen(r).s}/">${esc(mainRamen(r).n)}</a></dd></div>` : ''}</dl>
-<p class="disclosure">${esc(DISCLOSURE)}</p>
+${shopList(r, from)}
 </header>
 <div class="story-grid">
 <nav class="story-toc" aria-label="이 레시피의 차례"><p>차례</p><ol>${toc.map(([id, h]) => `<li><a href="#${id}">${esc(h)}</a></li>`).join('')}</ol></nav>

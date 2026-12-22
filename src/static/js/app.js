@@ -228,7 +228,7 @@
   (function () {
   // 구매 버튼: 쿠팡 파트너스 링크가 있으면 그 링크로 바로 보내고, 누른 기록은 따로 남겨요
   var PL = null;
-  try { PL = JSON.parse(sessionStorage.getItem('mm-pl2') || 'null'); } catch (e) { PL = null; }
+  try { PL = JSON.parse(sessionStorage.getItem('mm-pl3') || 'null'); } catch (e) { PL = null; }
   var applyPL = function () {
     if (!PL) return;
     $$('a[data-buy][href^="/go/"]').forEach(function (a) {
@@ -239,7 +239,7 @@
   if (PL) applyPL();
   else fetch('/api/shoplinks').then(function (r) { return r.json(); }).then(function (j) {
     PL = (j && j.links) || {};
-    try { sessionStorage.setItem('mm-pl2', JSON.stringify(PL)); } catch (e) { /* 무시 */ }
+    try { sessionStorage.setItem('mm-pl3', JSON.stringify(PL)); } catch (e) { /* 무시 */ }
     applyPL();
   }).catch(function () { PL = {}; });
   var tagged = function (h) { return stat ? h + (h.indexOf('?') > -1 ? '&' : '?') + 'vi=' + stat.vid + '&si=' + stat.sid + '&pg=' + encodeURIComponent(location.pathname) : h; };
@@ -553,6 +553,27 @@
     var done = false;
     try { done = sessionStorage.getItem('mm-synced') === me.nick; } catch (e) { done = false; }
     if (!done) syncSaved().then(function () { try { sessionStorage.setItem('mm-synced', me.nick); } catch (e) { /* 넘어가요 */ } });
+  });
+
+  // 레시피 장보기 목록: 집에 있는 것 지우기 (이 브라우저에만 기억)
+  $$('[data-shoplist]').forEach(function (box) {
+    var key = 'mm-have:' + box.dataset.shoplist, have = {};
+    try { have = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { have = {}; }
+    var paint = function () {
+      $$('li[data-id]', box).forEach(function (li) {
+        var on = !!have[li.dataset.id];
+        li.classList.toggle('have', on);
+        var b = li.querySelector('.shoplist-have'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    paint();
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.shoplist-have'); if (!b) return;
+      var id = b.closest('li').dataset.id;
+      if (have[id]) delete have[id]; else have[id] = 1;
+      try { localStorage.setItem(key, JSON.stringify(have)); } catch (x) { /* 무시 */ }
+      paint();
+    });
   });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

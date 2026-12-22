@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  ROOT, esc, abs, SITE_NAME, BY, layout, icon, WAVE, img, crumbs, crumbLd, secHead, moreLink, ramenGrid, readJSON, picSrc, today,
+  ROOT, esc, abs, SITE_NAME, BY, layout, buyLink, icon, WAVE, img, crumbs, crumbLd, secHead, moreLink, ramenGrid, readJSON, picSrc, today,
 } from './lib.mjs';
 import { GUIDES } from './pages-guide.mjs';
 import { STORIES } from './pages-story.mjs';
@@ -215,7 +215,8 @@ ${p.tags && p.tags.length ? `<p class="mag-tags">${p.tags.map((t) => `<span>#${e
 </div>
 </div>
 </article>
-${ramen.length ? `<section class="sec" aria-labelledby="h-mr">${secHead('이 글에 나온 라면', moreLink('/ramen/', '라면 도감'), 'h-mr')}${ramenGrid(ramen.slice(0, 8), { from: '' })}</section>` : ''}
+${ramen.length ? `<section class="sec" aria-labelledby="h-mr">${secHead('이 글에 나온 라면', moreLink('/ramen/', '라면 도감'), 'h-mr')}${ramenGrid(ramen.slice(0, 8), { from: '' })}
+<div class="mag-buy"><p class="mag-buy-h">이 글에 나온 라면, 쿠팡에서 보기</p><ul>${ramen.slice(0, 8).map((r) => `<li><a href="/ramen/${r.s}/">${esc(r.n)}</a><span class="muted small">${esc(r.maker)}</span>${buyLink(r.s, `mag-${p.s}`.slice(0, 40), '쿠팡', 'btn btn-buy btn-xs')}</li>`).join('')}</ul></div></section>` : ''}
 ${related.length ? `<section class="sec" aria-labelledby="h-mo">${secHead('함께 읽기 좋은 글', moreLink('/magazine/', '매거진 모두 보기'), 'h-mo')}<div class="sgrid">${related.map((x) => magCard(x)).join('')}</div></section>` : ''}
 </div>`;
   const text = magPlain(textOf(p));

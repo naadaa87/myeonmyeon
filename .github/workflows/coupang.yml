@@ -1,0 +1,22 @@
+# 쿠팡 파트너스 API 일을 조금씩 시켜요 (실적 리포트 받기, 채널 아이디 붙인 링크 만들기)
+# - 30분마다 https://myeonmyeon.com/api/cp-tick 을 한 번 불러요
+# - 한 번에 하는 양과 한 시간 한도는 server/coupang.js가 정해요. 여기서 자주 불러도 그 이상 부르지 않아요
+# - 멈추고 싶으면 GitHub → Actions → 이 작업 → ··· → Disable workflow
+name: 쿠팡 API 링크·실적 (30분마다)
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: coupang-tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 면면 쿠팡 일 한 번
+        run: |
+          curl -fsS -X POST -H 'user-agent: myeonmyeon-cp-tick' --max-time 120 https://myeonmyeon.com/api/cp-tick || echo "이번에는 실패했어요. 다음 차례에 다시 해요."
