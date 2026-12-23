@@ -7,6 +7,8 @@ import {
 import { STYLES, FORMS, STATUS, HOTS, GROUPS, AXES, RANK_RULE, TASTES, NOODLE_TYPES } from '../server/catalog-data.js';
 import { storyHomeCards } from './pages-story.mjs';
 import { MAKER_PAGES, TYPE_PAGES, TASTE_PAGES, STYLE_PAGES, NOODLE_PAGES, tasteHref } from './pages-lists.mjs';
+import { TIP_CATS, TIP_COUNT, tipCatCards } from './pages-tips.mjs';
+import { SITUATIONS, FILES } from './pages-info.mjs';
 import { COOK, guideCards, guideLinks, guideByS } from './pages-guide.mjs';
 import { SERIES, seriesOf, seriesHref, seriesLinks } from './pages-series.mjs';
 import { faqLd } from './lab-text.mjs';
@@ -158,6 +160,15 @@ ${MAG_POSTS.length ? `<section class="sec" aria-labelledby="h-mag">
 ${secHead('오늘의 라면 읽을거리', moreLink('/magazine/', '매거진 모두 보기'), 'h-mag')}
 <div class="sgrid sgrid-home">${magHomeCards(3)}</div>
 </section>` : ''}
+<section class="sec" aria-labelledby="h-tips">
+${secHead('라면 꿀팁', moreLink('/tips/', `${TIP_COUNT}가지 모두 보기`), 'h-tips')}
+${tipCatCards(['topping', 'cup', 'left'].map((id) => TIP_CATS.find((c) => c.id === id)))}
+<div class="often often-3">${[
+    ['/ramen/for/', '상황별 라면 추천', `해장, 야식, 캠핑 등 ${SITUATIONS.length}가지`],
+    ['/stats/', '라면 통계', '한국 1인당 1년에 79개'],
+    ['/files/', '라면 자료실', `물 양 표, 대진표 등 ${FILES.length}가지`],
+  ].map(([h, t, d]) => `<a class="often-item" href="${h}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>
+</section>
 <section class="sec" aria-labelledby="h-guide">
 ${secHead('라면 상식', moreLink('/guide/', '질문 모두 보기'), 'h-guide')}
 <div class="sgrid sgrid-home">${guideCards(3)}</div>
@@ -227,7 +238,7 @@ export function dogamPage() {
 <nav class="sub-tabs" aria-label="도감 둘러보기"><a href="/ramen/" aria-current="page">라면 도감</a><a href="/world/">세계 라면 지도</a><a href="/new/">신상 레이더</a></nav>
 <p class="ai-note">라면 그림은 AI로 만든 조리 예시예요. 실제 제품과 다를 수 있어요.</p>
 ${groupTiles()}
-<nav class="pill-links" aria-label="라면 모아 보기"><span class="pill-links-h">모아 보기</span><a class="pill" href="/ramen/names/">라면 이름 모음</a>${Object.entries(TYPE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/type/${k}/">${esc(t.h)}</a>`).join('')}<a class="pill" href="/ramen/spicy/">매운 라면</a><a class="pill" href="/ramen/mild/">안 매운 라면</a><a class="pill" href="/ramen/cvs/">편의점 라면</a>${Object.entries(STYLE_PAGES).map(([c, t]) => `<a class="pill" href="/ramen/style/${c}/">${esc(t.h)}</a>`).join('')}${Object.entries(TASTE_PAGES).map(([id, t]) => `<a class="pill" href="/ramen/taste/${id}/">${esc(t.h)}</a>`).join('')}${Object.entries(NOODLE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/noodle/${k}/">${esc(t.h)}</a>`).join('')}${MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => `<a class="pill" href="/ramen/maker/${m}/">${esc(MAKERS[m].replace(/\(.*\)$/, ''))}</a>`).join('')}</nav>
+<nav class="pill-links" aria-label="라면 모아 보기"><span class="pill-links-h">모아 보기</span><a class="pill" href="/ramen/for/">상황별 추천</a><a class="pill" href="/ramen/names/">라면 이름 모음</a>${Object.entries(TYPE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/type/${k}/">${esc(t.h)}</a>`).join('')}<a class="pill" href="/ramen/spicy/">매운 라면</a><a class="pill" href="/ramen/mild/">안 매운 라면</a><a class="pill" href="/ramen/cvs/">편의점 라면</a>${Object.entries(STYLE_PAGES).map(([c, t]) => `<a class="pill" href="/ramen/style/${c}/">${esc(t.h)}</a>`).join('')}${Object.entries(TASTE_PAGES).map(([id, t]) => `<a class="pill" href="/ramen/taste/${id}/">${esc(t.h)}</a>`).join('')}${Object.entries(NOODLE_PAGES).map(([k, t]) => `<a class="pill" href="/ramen/noodle/${k}/">${esc(t.h)}</a>`).join('')}${MAKER_PAGES.filter((m) => !RETAILERS.includes(m)).map((m) => `<a class="pill" href="/ramen/maker/${m}/">${esc(MAKERS[m].replace(/\(.*\)$/, ''))}</a>`).join('')}</nav>
 <details class="dseries"><summary>시리즈별로 비교하기 <small>신라면·불닭·진라면 등 ${SERIES.length}개</small></summary>${seriesLinks()}</details>
 <form class="filter-bar dfilter" data-filter role="search" onsubmit="return false">
 <label class="search-box">${icon('i-search')}<input type="search" name="q" placeholder="라면 이름, 회사, 나라, 초성 (예: ㅈㅍㄱㅌ)" aria-label="라면 찾기" autocomplete="off"></label>
@@ -373,7 +384,7 @@ ${crumbs(items)}
 ${secHead(`${r.n} 한눈에 보기`, '', 'h-sum')}
 <p class="rsum-text">${esc(summary.join(' '))}</p>
 ${r.shuNote ? `<p class="rsum-text">${esc(r.shuNote)}</p>` : ''}
-<nav class="pill-links" aria-label="더 알아보기">${serie ? `<a class="pill" href="${seriesHref(serie)}">${esc(serie.short)} 종류 ${serie.list.length}가지 비교</a>` : ''}${r.co === 'kr' && r.hot != null ? '<a class="pill" href="/lab/heat/">라면 스코빌 지수 순위</a>' : ''}${r.f === 'bag' && (r.c === 'soup' || r.c === 'udon' || r.c === 'jjamppong') ? '<a class="pill" href="/guide/water-for-many/">2개·3개 끓일 때 물 양</a>' : ''}${r.f === 'cup' || r.f === 'bigcup' ? '<a class="pill" href="/guide/cup-microwave/">컵라면 전자레인지</a>' : ''}<a class="pill" href="/guide/expiry/">유통기한 지난 라면</a></nav>
+<nav class="pill-links" aria-label="더 알아보기">${serie ? `<a class="pill" href="${seriesHref(serie)}">${esc(serie.short)} 종류 ${serie.list.length}가지 비교</a>` : ''}${r.co === 'kr' && r.hot != null ? '<a class="pill" href="/lab/heat/">라면 스코빌 지수 순위</a>' : ''}${r.f === 'bag' && (r.c === 'soup' || r.c === 'udon' || r.c === 'jjamppong') ? '<a class="pill" href="/guide/water-for-many/">2개·3개 끓일 때 물 양</a>' : ''}${r.f === 'cup' || r.f === 'bigcup' ? '<a class="pill" href="/guide/cup-microwave/">컵라면 전자레인지</a>' : ''}${r.f === 'bag' && r.c === 'soup' ? '<a class="pill" href="/guide/egg-timing/">계란 넣는 시간</a>' : ''}${['bibim', 'fried', 'jjajang', 'cold'].includes(r.c) ? '<a class="pill" href="/tips/dry/">비빔·볶음·짜장 꿀팁</a>' : ''}${r.f === 'cup' || r.f === 'bigcup' ? '<a class="pill" href="/tips/cup/">컵라면 꿀팁</a>' : ''}${r.hot === 2 ? '<a class="pill" href="/guide/spicy-relief/">매운맛 없애는 법</a>' : ''}<a class="pill" href="/guide/expiry/">유통기한 지난 라면</a></nav>
 </section>
 ${cook ? `<section class="sec" aria-labelledby="h-cook">
 ${secHead(`${r.n} 끓이는 법`, moreLink('/guide/water-time/', '라면 물 양 총정리'), 'h-cook')}

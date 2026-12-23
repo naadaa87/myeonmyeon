@@ -1,7 +1,7 @@
 // 페이지: 라면 상식(가이드) — 검색창에 그대로 묻는 질문에 짧은 답부터 주는 글
 // 원고는 content/guide.json. 라면 페이지의 '끓이는 법' 칸(cook)도 여기서 읽어요.
 import {
-  esc, abs, SITE_NAME, BY, layout, icon, WAVE, img, crumbs, crumbLd, secHead, moreLink, ramenGrid, readJSON,
+  esc, abs, SITE_NAME, BY, layout, icon, WAVE, img, crumbs, crumbLd, secHead, moreLink, ramenGrid, readJSON, infoTabs,
 } from './lib.mjs';
 
 const RAW = readJSON('content/guide.json');
@@ -34,6 +34,19 @@ const dateText = (d) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
   return m ? `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일` : '';
 };
+// 상식 글이 많아져서 분류별로 묶어 보여 줘요 (분류 이름은 글의 cat과 같아야 해요)
+export const GUIDE_CATS = [
+  ['끓이는 법', 'cook', '물 양과 시간, 계란 넣는 때까지'],
+  ['컵라면·용기', 'cup', '전자레인지와 용기 안전, 뽀글이'],
+  ['먹는 법', 'eat', '꿀조합과 짜파구리, 매운맛 달래기'],
+  ['고르기', 'pick', '많이 팔리는 라면과 채식, 단종 라면'],
+  ['영양·성분', 'nutri', '칼로리, 나트륨, 붓기와 알레르기 표시'],
+  ['정리·보관', 'keep', '소비기한, 벌레, 분리배출, 국물 버리기'],
+  ['냄비·도구', 'tool', '양은냄비 안전'],
+  ['여행·야외', 'trip', '해외 반입과 산에서 먹는 라면'],
+];
+for (const g of GUIDES) if (!GUIDE_CATS.some(([c]) => c === g.cat)) { console.error(`[라면 상식] ${g.s}: 분류 '${g.cat}'가 GUIDE_CATS에 없어요.`); process.exit(1); }
+const byCat = (c) => GUIDES.filter((g) => g.cat === c);
 const plain = (p) => String(p || '').replace(/\[\[[a-z]+:[^|\]]+\|([^\]]+)\]\]/g, '$1');
 export function richGuide(p) {
   return esc(p).replace(/\[\[(ramen|guide|page):([^|\]]+)\|([^\]]+)\]\]/g, (_, kind, slug, label) => {
@@ -57,32 +70,38 @@ function guideCard(g, eager = false) {
 }
 
 // 다른 페이지(홈, 라면 이야기, 라면 페이지)에서 쓰는 짧은 링크 줄
-export function guideLinks(exclude = '') {
-  return `<nav class="pill-links" aria-label="라면 상식">${GUIDES.filter((g) => g.s !== exclude).map((g) => `<a class="pill" href="/guide/${g.s}/">${esc(g.title)}</a>`).join('')}</nav>`;
+export function guideLinks(exclude = '', n = 14) {
+  // 지금 글 다음 것부터 돌아가며 골라, 모든 글이 고르게 이어지게 해요
+  const at = GUIDES.findIndex((g) => g.s === exclude);
+  const ring = [...GUIDES.slice(at + 1), ...GUIDES.slice(0, Math.max(0, at))];
+  return `<nav class="pill-links" aria-label="라면 상식">${ring.slice(0, n).map((g) => `<a class="pill" href="/guide/${g.s}/">${esc(g.title)}</a>`).join('')}<a class="pill" href="/guide/">상식 ${GUIDES.length}가지 모두 보기</a></nav>`;
 }
-export const guideCards = (n = 3) => GUIDES.slice(0, n).map((g) => guideCard(g)).join('');
+export const guideCards = (n = 3) => ['water-time', 'egg-timing', 'recycle'].slice(0, n).map((s) => guideCard(GBY[s])).join('');
 
 export function guideHubPage() {
   const path = '/guide/';
   const items = [['/', SITE_NAME], [path, '라면 상식']];
-  const qa = GUIDES.flatMap((g) => (g.faq || []).slice(0, 2).map(([q, a]) => ({ q, a, g })));
+  const qa = GUIDES.flatMap((g) => (g.faq || []).slice(0, 1).map(([q, a]) => ({ q, a, g })));
   const body = `<div class="wrap">
+${infoTabs('/guide/')}
 ${crumbs(items)}
 <section class="page-head">
-<div><p class="kicker">${WAVE}면면 라면 상식</p><h1>라면 상식: 물 양, 유통기한, 판매 순위, 칼로리까지</h1>
-<p>라면을 끓이고 고르고 보관하면서 자주 궁금해지는 것들을 질문 하나에 글 하나로 정리했어요. 글마다 맨 위에 짧은 답을 먼저 적고, 제조사 조리법과 정부·소비자원 자료로 확인한 내용만 실었어요.</p></div>
+<div><p class="kicker">${WAVE}면면 라면 상식</p><h1>라면 상식 ${GUIDES.length}가지: 물 양부터 유통기한, 분리배출까지</h1>
+<p>라면을 끓이고 고르고 보관하면서 자주 궁금해지는 것들을 질문 하나에 글 하나로 정리했어요. 글마다 맨 위에 짧은 답을 먼저 적고, 제조사 조리법과 정부·소비자원 자료, 언론 보도에서 확인한 내용으로 적었어요.</p></div>
 </section>
-<section class="sec" aria-labelledby="h-guides">
-${secHead('라면 상식 글', '', 'h-guides')}
-<div class="sgrid">${GUIDES.map((g, i) => guideCard(g, i < 2)).join('')}</div>
-</section>
+<nav class="pill-links" aria-label="분류">${GUIDE_CATS.map(([c, id]) => `<a class="pill" href="#${id}">${esc(c)} <small>${byCat(c).length}</small></a>`).join('')}</nav>
+${GUIDE_CATS.map(([c, id, d]) => `<section class="sec gcat" id="${id}" aria-labelledby="h-${id}">
+${secHead(c, '', `h-${id}`)}
+<p class="gcat-d">${esc(d)}</p>
+<div class="glist">${byCat(c).map((g) => `<a class="glist-i" href="/guide/${g.s}/"><h3>${esc(g.title)}</h3><p>${esc(g.answer)}</p></a>`).join('')}</div>
+</section>`).join('\n')}
 <section class="sec" aria-labelledby="h-qa">
 ${secHead('자주 묻는 질문', '', 'h-qa')}
 <div class="faq faq-hub">${qa.map(({ q, a, g }) => `<div class="faq-item"><h3>${esc(q)}</h3><p>${esc(a)} <a href="/guide/${g.s}/">${esc(g.title)}${icon('i-chev')}</a></p></div>`).join('')}</div>
 </section>
 <section class="sec" aria-labelledby="h-more">
 ${secHead('함께 보면 좋은 곳', '', 'h-more')}
-<nav class="pill-links"><a class="pill" href="/lab/water/">라면 물 양 계산기</a><a class="pill" href="/lab/timer/">라면 타이머</a><a class="pill" href="/lab/heat/">매운 라면 순위(스코빌)</a><a class="pill" href="/story/kinds/">라면의 종류</a><a class="pill" href="/story/how-made/">라면은 어떻게 만들어질까</a><a class="pill" href="/story/words/">라면 용어 사전</a></nav>
+<nav class="pill-links"><a class="pill" href="/tips/">라면 꿀팁</a><a class="pill" href="/stats/">라면 통계</a><a class="pill" href="/files/">내려받는 라면 자료</a><a class="pill" href="/ramen/for/">상황별 라면 추천</a><a class="pill" href="/lab/water/">라면 물 양 계산기</a><a class="pill" href="/lab/timer/">라면 타이머</a><a class="pill" href="/lab/heat/">매운 라면 순위(스코빌)</a><a class="pill" href="/story/kinds/">라면의 종류</a><a class="pill" href="/story/how-made/">라면은 어떻게 만들어질까</a><a class="pill" href="/story/words/">라면 용어 사전</a></nav>
 <p class="note">${icon('i-flag')}조리법과 숫자는 제조사 포장·판매처 상품 정보, 정부와 한국소비자원 자료로 확인했고 글마다 자료를 밝혀 두었어요. 제품이 바뀌어 조리법이 달라졌다면 <button type="button" class="link-btn" data-report="">알려 주세요</button>.</p>
 </section>
 </div>`;
@@ -90,7 +109,7 @@ ${secHead('함께 보면 좋은 곳', '', 'h-more')}
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: `라면 상식 | ${SITE_NAME}`, url: abs(path), inLanguage: 'ko', dateModified: GUIDE_UPDATED,
     hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.h1 || g.title, url: abs(`/guide/${g.s}/`) })),
   }];
-  return layout({ title: `라면 상식 - 물 양, 유통기한, 판매 순위, 칼로리 | ${SITE_NAME}`, description: '라면 물 양과 끓이는 시간, 유통기한 지난 라면, 판매 순위, 꿀조합, 칼로리와 나트륨, 단종 라면, 컵라면 전자레인지까지. 자주 묻는 질문에 짧은 답부터 정리했어요.', path, body, jsonld });
+  return layout({ title: `라면 상식 ${GUIDES.length}가지 - 물 양, 계란, 유통기한, 분리배출 | ${SITE_NAME}`, description: '라면 물 양과 끓이는 시간, 계란 넣는 때, 유통기한, 칼로리와 나트륨, 컵라면 용기 안전, 분리배출, 해외 반입까지. 자주 묻는 질문에 짧은 답부터 정리했어요.', path, body, jsonld });
 }
 
 export function guidePage(g) {
@@ -105,7 +124,8 @@ export function guidePage(g) {
   ].filter(Boolean);
   // 뒤에 오는 글부터 돌아가며 보여 줘서 모든 글이 고르게 이어지게 해요
   const at = GUIDES.findIndex((x) => x.s === g.s);
-  const others = [...GUIDES.slice(at + 1), ...GUIDES.slice(0, at)];
+  const ring = [...GUIDES.slice(at + 1), ...GUIDES.slice(0, at)];
+  const others = [...ring.filter((x) => x.cat === g.cat).slice(0, 2), ...ring.filter((x) => x.cat !== g.cat)];
   const body = `<div class="wrap">
 ${crumbs(items)}
 <article class="story guide">

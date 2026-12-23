@@ -1,0 +1,13 @@
+{
+ "_안내": "라면 자료실(/files/)에 올리는 파일 목록이에요. PDF는 scripts/make-files.mjs가 src/static/files/에 만들고, CSV는 빌드할 때마다 도감에서 새로 만들어요.",
+ "files": [
+  {"id":"water-time","f":"ramen-water-time.pdf","kind":"PDF","t":"라면 물 양과 끓이는 시간표","d":"신라면, 짜파게티, 불닭볶음면 같은 인기 라면의 물 양과 시간, 여러 개 끓일 때 물 양을 한 장에 모았어요. 냉장고에 붙여 두고 쓰세요.","link":["/guide/water-time/","제품별 물 양 자세히 보기"]},
+  {"id":"stock","f":"ramen-stock-sheet.pdf","kind":"PDF","t":"라면 재고·소비기한 정리표","d":"집에 있는 라면의 개수와 소비기한을 적는 표예요. 자취방, 사무실 탕비실, 비상식량 관리에 좋아요.","link":["/guide/expiry/","라면 유통기한 알아보기"]},
+  {"id":"tasting","f":"ramen-tasting-sheet.pdf","kind":"PDF","t":"라면 시식 평가지","d":"국물, 면발, 매운맛을 다섯 칸으로 매기는 평가지예요. 친구들과 라면 이름을 가리고 맛보는 시식회에 써 보세요.","link":["/lab/compare/","라면 비교하기"]},
+  {"id":"worldcup","f":"ramen-worldcup-16.pdf","kind":"PDF","t":"라면 월드컵 16강 대진표","d":"빈칸에 라면 이름을 적고 하나씩 떨어뜨리는 대진표예요. 엠티, 가족 모임, 수업 놀이로 쓰기 좋아요.","link":["/lab/worldcup/","화면으로 하는 라면 월드컵"]},
+  {"id":"camping","f":"ramen-camping-checklist.pdf","kind":"PDF","t":"캠핑 라면 준비물표","d":"코펠과 가스부터 국물 담아 올 통까지, 빠뜨리기 쉬운 준비물을 지워 가며 챙기는 표예요. 인원별 라면과 물 양을 적는 칸도 있어요.","link":["/tips/out/","캠핑·여행 라면 꿀팁"]},
+  {"id":"scoville","f":"ramen-scoville-chart.pdf","kind":"PDF","t":"매운 라면 스코빌 지수표","d":"회사나 언론이 밝힌 스코빌 지수를 높은 순서로 세운 표예요. 먹어 본 라면에 표시하면서 도전해 보세요.","link":["/lab/heat/","스코빌 지수 순위 자세히 보기"]},
+  {"id":"bingo","f":"ramen-bingo.pdf","kind":"PDF","t":"라면 도전 빙고","d":"해 보고 싶은 라면 도전 24가지를 담은 빙고판이에요. 한 줄을 먼저 완성하면 이겨요.","link":["/lab/quest/","라면 도전 과제"]},
+  {"id":"list","f":"myeonmyeon-ramen-list.csv","kind":"CSV","t":"면면 라면 도감 목록","d":"도감에 실린 라면의 이름, 회사, 나라, 형태, 출시, 맵기, 스코빌 지수를 담은 표예요. 도감이 바뀌면 파일도 함께 새로워져요.","link":["/stats/","도감 통계 보기"]}
+ ]
+}

@@ -14,6 +14,8 @@ import { heatAnswer } from './lab-text.mjs';
 import { partnerPage } from './pages-partner.mjs';
 import { cookHubPage, cookPage, pantryPage, gearPage, RECIPES, CATS, KITCHEN_ITEMS, COOK_URLS, cookPlain } from './pages-cook.mjs';
 import { guideHubPage, guidePage, GUIDES, GUIDE_URLS, COOK } from './pages-guide.mjs';
+import { tipsHubPage, tipsCatPage, TIP_CATS, TIP_URLS, TIP_COUNT, tipPlain } from './pages-tips.mjs';
+import { forPage, statsPage, filesPage, ramenCsv, INFO_URLS, STATS_DATA, SITUATIONS, FILES } from './pages-info.mjs';
 import { magHubPage, magCatPages, magAllPage, magPostPage, POSTS, MAG_URLS, magPlain, magIso, magCatLabel } from './pages-magazine.mjs';
 import { worldHubPage, worldCountryPage, WORLD_PAGES, worldTimelinePage, worldBrandsPage, worldBestPage } from './pages-world.mjs';
 import { labHubPage, labPages, clubPages, levelsPage, clubRulesPage, mePage, aboutPage, termsPage, privacyPage, contactPage, adminPage, notFoundPage, offlinePage } from './pages-more.mjs';
@@ -53,6 +55,11 @@ for (const [dir, html] of seriesPages()) page(dir, html);
 page('en', enPage());
 page('guide', guideHubPage());
 for (const g of GUIDES) page(`guide/${g.s}`, guidePage(g));
+page('tips', tipsHubPage());
+for (const c of TIP_CATS) page(`tips/${c.id}`, tipsCatPage(c));
+page('ramen/for', forPage());
+page('stats', statsPage());
+page('files', filesPage());
 page('cook', cookHubPage());
 page('cook/pantry', pantryPage());
 page('cook/gear', gearPage());
@@ -96,6 +103,8 @@ write('404.html', notFoundPage());
 // ---------- 정적 파일 ----------
 copyDir(path.join(STATIC, 'css'), path.join(OUT, 'assets/css'));
 copyDir(path.join(STATIC, 'js'), path.join(OUT, 'assets/js'));
+copyDir(path.join(STATIC, 'files'), path.join(OUT, 'files'));
+write('files/myeonmyeon-ramen-list.csv', ramenCsv());
 // 실물 사진(img/ramen)은 허락 기록이 있는 것만 골라 옮겨요. AI 조리 예시(img/ramen-ai)는 그대로.
 copyDir(path.join(STATIC, 'img'), path.join(OUT, 'assets/img'), ['ramen']);
 for (const r of RAMEN) {
@@ -195,6 +204,7 @@ const urls = [
   ['/', '1.0'], ['/ramen/', '0.9'], ...LIST_URLS().map((u) => [u, '0.8']), ...SERIES_URLS().map((u) => [u, '0.8']), ['/en/', '0.7'], ['/rank/', '0.9'], ['/rank/rules/', '0.5'], ['/new/', '0.7'], ['/shop/', '0.6'],
   ['/world/', '0.8'], ['/world/best/', '0.7'], ['/world/timeline/', '0.7'], ['/world/brands/', '0.6'], ...WORLD_PAGES.map((c) => [`/world/${c.code}/`, '0.7']),
   ...GUIDE_URLS().map((u) => [u, '0.8']),
+  ...TIP_URLS().map((u) => [u, u === '/tips/' ? '0.8' : '0.7']), ...INFO_URLS(),
   ...MAG_URLS().map((u) => [u, u === '/magazine/' ? '0.8' : u.startsWith('/magazine/cat/') || u === '/magazine/all/' ? '0.5' : '0.7']),
   ...COOK_URLS().map((u) => [u, u === '/cook/' ? '0.8' : '0.7']),
   ['/story/', '0.8'], ['/story/timeline/', '0.7'], ['/story/words/', '0.7'], ...STORIES.map((s) => [`/story/${s.s}/`, '0.7']),
@@ -298,6 +308,17 @@ write('llms.txt', `# ${SITE_NAME}
 
 ${GUIDES.map((g) => `- [${g.h1 || g.title}](${abs(`/guide/${g.s}/`)}): ${g.answer}`).join('\n')}
 
+## 라면 꿀팁 (${TIP_COUNT}가지)
+
+${TIP_CATS.map((c) => `- [${c.h1}](${abs(`/tips/${c.id}/`)}): ${c.tips.map((x) => x.t).join(', ')}`).join('\n')}
+
+## 라면 통계와 자료
+
+- [라면 통계](${abs('/stats/')}): ${STATS_DATA.lead}
+${STATS_DATA.faq.map(([q, a]) => `- ${q} ${a}`).join('\n')}
+- [상황별 라면 추천](${abs('/ramen/for/')}): ${SITUATIONS.map((x) => x.t).join(', ')}
+- [라면 자료실](${abs('/files/')}): ${FILES.map((f) => f.t).join(', ')}. 도감 목록은 [CSV](${abs('/files/myeonmyeon-ramen-list.csv')})로 받을 수 있어요.
+
 ## 면면 매거진 (매일 올라오는 라면 글)
 
 - [면면 매거진](${abs('/magazine/')}): 라면 비교, 신상·한정판 소식, 한 봉지 깊이 읽기, 꿀조합, 세계 라면. [전체 글 목록](${abs('/magazine/all/')})
@@ -367,6 +388,26 @@ ${g.steps ? g.steps.map((x, k) => `${k + 1}. ${x.t}: ${md(x.d)}`).join('\n') + '
 
 ${g.faq ? `### 자주 묻는 질문\n\n${g.faq.map(([q, a]) => `- ${q} ${a}`).join('\n')}\n\n` : ''}참고한 자료: ${g.sources.map((x) => `${x.t} (${x.u})`).join('; ')}
 `).join('\n')}
+## 라면 꿀팁 (${TIP_COUNT}가지)
+
+${TIP_CATS.map((c) => `### ${c.h1}
+
+주소: ${abs(`/tips/${c.id}/`)}
+
+${c.tips.map((x) => `- ${x.t}: ${tipPlain(x.p)}`).join('\n')}`).join('\n\n')}
+
+## 라면 통계
+
+주소: ${abs('/stats/')}
+
+${STATS_DATA.blocks.map((b) => `### ${b.h}
+
+${b.p}
+
+${b.rows.map((r) => `- ${r[0]}: ${r[2] || r[1] + b.unit}`).join('\n')}
+
+자료: ${b.src.map((i) => `${STATS_DATA.sources[i].t} (${STATS_DATA.sources[i].u})`).join('; ')}`).join('\n\n')}
+
 ${POSTS.length ? `## 면면 매거진 글 (${POSTS.length}편)
 
 ${POSTS.map((p) => `### ${p.h1 || p.title}

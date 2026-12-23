@@ -155,6 +155,7 @@ ${secHead('재료와 도구', '', 'h-ck')}
 <a class="cfeat" href="/cook/pantry/"><span class="cfeat-ic">${icon('i-egg')}</span><b>라면 재료 사전</b><span>${Object.keys(PANTRY).length}가지 재료를 언제, 얼마나 넣는지 정리했어요.</span></a>
 <a class="cfeat" href="/cook/gear/"><span class="cfeat-ic">${icon('i-gear')}</span><b>라면 도구</b><span>냄비, 그릇, 수저, 캠핑 도구 ${Object.keys(GEAR).length}가지와 안전하게 쓰는 법이에요.</span></a>
 <a class="cfeat" href="/guide/"><span class="cfeat-ic">${icon('i-book')}</span><b>라면 상식</b><span>끓이는 법, 물 양, 짜파구리 비율, 소비기한을 물어보세요.</span></a>
+<a class="cfeat" href="/tips/"><span class="cfeat-ic">${icon('i-check')}</span><b>라면 꿀팁</b><span>계란 넣는 때, 냄새 빼기, 남은 국물까지 짧은 요령을 모았어요.</span></a>
 </div>
 <p class="note">${icon('i-pen')}내가 끓인 라면은 <a href="/recipes/write/">레시피 자랑</a>에 사진과 함께 올려 주세요. 많이 따라 한 레시피는 면면 레시피로 소개할게요.</p>
 <p class="disclosure">${esc(DISCLOSURE)}</p>

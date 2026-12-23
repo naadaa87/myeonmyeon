@@ -20,6 +20,7 @@
     "본문은 sections 4~6개(각 2~4문단), 전체 2,000~3,500자. 문단 안에서 [[ramen:주소|이름]], [[guide:주소|글자]], [[story:주소|글자]], [[cook:주소|글자]], [[mag:주소|글자]], [[page:/주소/|글자]]로 사이트 안 페이지를 이어요. 라면 주소는 content/ramen.json의 s 값이에요.",
     "도감에 없는 라면은 링크 없이 이름만 써요. ramen 목록에는 글에 나온 도감 라면을 2~8개 넣어요(첫 라면의 AI 그림이 대표 그림이 돼요).",
     "같은 분류를 이틀 연속 쓰지 않고, 최근 10편과 겹치지 않는 라면·주제를 골라요. 트렌드 글은 최근 30일 안의 보도를 바탕으로 써요.",
+    "상식 글(content/guide.json), 꿀팁(content/tips.json), 상황별 추천(content/situations.json), 통계(content/stats.json)에 이미 있는 설명은 되풀이하지 않고 그 페이지로 이어요. 매거진은 제품 비교, 새 소식, 이야기 위주로 써요.",
     "다른 매체 문장을 옮기지 않아요. 인용은 한 글에 한 번, 15단어 안으로만."
   ],
   "fields": {
@@ -65,9 +66,9 @@
     { "id": "t-jinramen", "cat": "deep", "t": "진라면 깊이 읽기: 순한맛과 매운맛" },
     { "id": "t-chapaguri", "cat": "combo", "t": "짜파구리 말고도 있다: 라면 두 개 섞는 조합" },
     { "id": "t-cheese", "cat": "combo", "t": "치즈 라면 맛있게: 어떤 라면에 어울릴까" },
-    { "id": "t-egg", "cat": "combo", "t": "계란 넣는 방법별 라면 맛 차이" },
+    { "id": "t-egg", "cat": "combo", "t": "계란 토핑이 잘 어울리는 라면 고르기: 풀기, 반숙, 프라이별로" },
     { "id": "t-kimchi", "cat": "combo", "t": "김치와 잘 맞는 라면, 넣는 때와 양" },
-    { "id": "t-leftover", "cat": "combo", "t": "남은 국물로 만드는 라면 죽과 볶음밥" },
+    { "id": "t-leftover", "cat": "combo", "t": "볶음밥이 맛있는 라면 국물은 따로 있다: 라면별 마무리 조합" },
     { "id": "t-cvs-combo", "cat": "combo", "t": "편의점 재료로 만드는 컵라면 조합" },
     { "id": "t-winter", "cat": "theme", "t": "추운 날 끓여 먹기 좋은 국물 라면" },
     { "id": "t-camping", "cat": "theme", "t": "캠핑 갈 때 챙기기 좋은 라면" },
@@ -94,7 +95,7 @@
     { "id": "t-bigcup", "cat": "cvs", "t": "큰컵과 작은컵, 컵라면 크기 이야기" },
     { "id": "t-cvs-collab", "cat": "cvs", "t": "콜라보 라면 이야기: 맛집, 캐릭터, 지역" },
     { "id": "t-scoville", "cat": "spicy", "t": "스코빌 지수로 본 매운 라면 순서" },
-    { "id": "t-hot-tips", "cat": "spicy", "t": "너무 매운 라면, 맵기 줄이는 방법" },
+    { "id": "t-hot-tips", "cat": "spicy", "t": "맵기를 낮춘 매운 라면들: 로제, 크림, 치즈 제품 비교" },
     { "id": "t-spicy-race", "cat": "spicy", "t": "매운 라면 경쟁의 역사" },
     { "id": "t-mild-spicy", "cat": "spicy", "t": "덜 매운 매운 라면: 입문자용 순서" },
     { "id": "t-export", "cat": "trend", "t": "K-라면 수출, 어디까지 왔나" },
